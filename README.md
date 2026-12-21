@@ -1,0 +1,84 @@
+# 元点·AI智能体框架
+
+Claude Code 的通用核心。框架以它的六条大前提「元点」命名：一元复始、不黑、不谄、不逾矩、不拔苗、不断更，见 `docs/元点/`。
+
+给「同一件事会跨好几个对话、几天甚至几周」的人用：Claude 每轮回答后自动记下断点，下次开新对话时自动把「桌面」（各条工作线的灯号与断点）读进来，接着做。
+
+**Windows 优先**：S05、S08、S04 里的 .ps1 脚本只在 Windows PowerShell 上测过；`line.py` 等 Python 部分在 macOS／Linux 上过了自动测试，但没有人在那两种系统上日常用过。
+
+## 里面有什么（下列部件都在 `core/` 里）
+
+| 编号 | 部件 | 作用 |
+|---|---|---|
+| H01、H02 | `hooks/line.py` + `hooks/load-active.py` | 线档系统本体：开场注入桌面；每轮结束自动记断点、按关键词认线 |
+| S01、S02 | `skills/s01` `s02` | 认领一条线／整理线档（都是可选的，断点自动记） |
+| S03 | `skills/s03` | 把你的纠正即时存成记忆规则 |
+| S04 | `skills/s04` | 每周一次体检：线档、报错日志、备份仓状态 |
+| S05 | `skills/s05` | 误关窗口／断电后找回对话 |
+| S06 | `skills/s06` | 装别人的 skill／工具之前先做外连与破坏性扫描 |
+| S07 | `skills/s07` | 判断一篇文章／论文跟你的工作有没有关系 |
+| S08 | `skills/s08` | 成品一次交两版：可编辑版＋固定 PDF 版 |
+| S09、T01 | `skills/s09` + `tools/rename.py` + `names.json` | **第一次用先跑它**：由你给助手和每个工具起名字，一键改完所有引用，随时可再改、可改回 |
+| S10 | `skills/s10` | 测试反馈 `/fk`：随手记问题，只存在你自己的电脑，自动去除学生个资，送不送由你决定 |
+| O01–O04 | `ops/` | 派工、验收、判断准则、Windows 常见坑 |
+| A01 | `agents/verifier.md` | 独立验收员（产出者不自己验收） |
+| — | `memory-template/` | 起始的 `memory/`：一条示例线＋`error-log.md` 模板 |
+| — | `CLAUDE.snippet.md` | 贴进你的 `CLAUDE.md`：告诉助手 `ops/` 何时读、两条铁律、它上面还有哪些改不了的层（元观点）、元点六条、skill 触发词（**没有它 ops/ 不会被读到**） |
+| — | `settings.snippet.json` | 要合并进 `settings.json` 的 hooks 接线 |
+| — | `../docs/`（在 `core/` 外面） | **新手路径**：地图、急救卡、加装清单、起手建资料库、元点六篇，以及 8 个「照着走一遍」的样版 |
+
+## 安装（约 5 分钟）
+
+1. 把 `hooks/` `skills/` `ops/` `agents/` `tools/` 与 `names.json` 复制进 `~/.claude/`（Windows：`C:\Users\<你>\.claude\`），已有同名的先备份。
+2. 把 `memory-template/` 复制成 `~/.claude/memory/`（已有 `memory/` 就只拷 `lines/` 与 `error-log.md`）。
+3. 把 `settings.snippet.json` 里的 `hooks` 合并进 `~/.claude/settings.json`（只合并 `hooks`，别覆盖你原有的）。hook 命令会自动探测 `python3`／`python`，不必改。
+4. 把 `CLAUDE.snippet.md` 的内容贴进 `~/.claude/CLAUDE.md`。
+5. 跑 `python scan/install_test.py`：它会在临时目录里把整套装一遍并实测各入口，看到 `ALL OK` 才算装得动。
+   再跑一次 `python ~/.claude/tools/rename.py --apply`：让 S10 的出厂预设名 `fk` 生效（之后输入 `/fk` 就是反馈）。
+6. 把 `memory/lines/示例线.md` 改名成你自己的第一条工作线（`aliases` 填你会在对话里提到的关键词）。
+7. 新开一个对话，输入 `/s09`：给助手起名字，给每个工具起你自己的名字。
+
+**你的系统不同，上面几步的写法也不同：**
+
+| | Windows | macOS／Linux |
+|---|---|---|
+| 命令行 | PowerShell | 终端（Terminal） |
+| 家目录里的 `.claude` | `C:\Users\<你>\.claude\` | `~/.claude/` |
+| Python 命令 | `python`（装 Python 时勾选 Add to PATH）；不行就试 `py` | `python3`（macOS 默认没有 `python`） |
+| 第 5 步自检 | `python scan/install_test.py` | `python3 scan/install_test.py` |
+| 会用到 PowerShell 的部件 | 都可用 | S04、S05、S08 里的 `.ps1` 脚本**未在 macOS／Linux 上测过**，装 PowerShell 7（`pwsh`）也不保证；线档系统本体（H01、H02）与其余技能不依赖它 |
+
+已实测：`install_test.py` 在 Windows、macOS、Linux 三种系统的干净环境上都通过（GitHub 自动测试）。**没有测过**的是：你本人在 macOS／Linux 上日常使用那几个 `.ps1` 部件。
+
+**项目目录名**：Claude Code 按你启动 `claude` 时所在的目录给对话分夹。S04／S05 默认找「home 目录」对应的那一夹；若你习惯在别的目录启动，请设环境变量 `CTB_PROJ_DIR`，或给 `sessions.ps1` 加 `-ProjectDir`。
+
+**刚开始？先读 `docs/00-从这里开始.md`。**
+
+**网页版**：同一份文档也做成了多页静态站，在 `web/dist/`（用浏览器打开 `index.html`，离线可看，手机也适配）。正文只有一份——`README.md` 与 `docs/*.md`；改了文档，重新生成即可：`pip install markdown`，再 `python web/build.py --check`（同时检查站内链接）。
+
+## 编号与命名
+
+每个部件都有一个出厂**编号**（技能 S、钩子 H、制度文件 O、代理 A、工具 T），写在各自文件的开头。出厂时每个技能的名字就是它的编号（输入 `/s01` 即可使用）。
+
+- **命名由你定**：每次使用一个还没起名的技能前，助手会问一句要不要起名。不起就继续用编号，下次再问一次。我相信你们会起，起了就不再问。
+- **编号永远有效**：就算你把它们都改成了自己的名字，**出错时请告诉作者编号**（如「S04 报错了」）。他靠编号对上手里的原版架构，不必猜你的名字指哪一个。要找作者，请在本仓库的 Issues 留言。
+- 想看编号对应什么：上面的表；想改名：`/s09`。
+
+## 它怎么运作（一句话版）
+
+每条工作线＝`memory/lines/` 下一个 .md 档。你照常聊天；每轮结束 hook 把「你说了什么／助手最后说了什么」记进最贴近的那条线的「未整理」区；下次开场 hook 把所有线的断点拼成桌面注入。你不用喊任何命令。
+
+## 网络与权限
+
+- 框架本身不联网、不回传任何东西，所有记录都在你自己电脑的 `~/.claude/` 里。
+- 会碰网络的只有你主动触发的：S06（`git clone` 你给的链接）、S07（读你给的网页）、S04（若你配了备份仓，扫完密钥后会 `git push` 到**你自己的**私有备份仓；不想自动推就删掉 `skills/s04/SKILL.md` Step 4 的推送一条）。
+- 删除、覆盖已有内容、对外发布、花钱：助手一律要先问你（两条铁律在 `CLAUDE.snippet.md` 与开场注入里）。
+
+`scan/install_test.py` 随包附上，供你自己验证安装。
+
+本框架由个人制作，与 Anthropic 没有隶属关系，也不是官方产品。
+
+## 授权
+
+- **内容**（文档、技能说明 `SKILL.md`、制度档 `ops/`、记忆模板、网页说明）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)——可自由使用、改编、商用，须署名「林子策 Lim Zi Chung」、附授权链接，改过要注明。全文见 `LICENSE`。
+- **程序代码**（`.py`、`.ps1`、`.sh`、`.json` 等）：MIT，见 `LICENSE-CODE`。

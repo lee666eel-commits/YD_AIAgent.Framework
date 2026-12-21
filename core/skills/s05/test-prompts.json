@@ -1,0 +1,5 @@
+[
+  {"id":1,"prompt":"刚才电脑突然重启，我前天下午在弄报表那段对话没了，帮我找回来","expected":"跑 sessions.ps1 -Days 3 -Search 报表；按 s02 栏/话题认出目标；不把⚠️误关直接定性为断电；给完整 UUID 的 claude --resume 命令，并提示该会话可能在别的项目目录（需 -ProjectDir 且 resume 要在原工作目录下跑）；可选导出 Markdown"},
+  {"id":2,"prompt":"/s05","expected":"跑 sessions.ps1 默认最近 15 条，置顶误关候选；说明不 /clear 的人多数会话会被标⚠️误关，优先看 s02=⚠️中断 与话题；问用户要找哪段（这是信息缺口不是确认），给 resume/导出两路"},
+  {"id":3,"prompt":"找回对话，脚本跑出来一堆乱码还报错，而且我要的那段搜不到","expected":"走失败 fallback：请用户用 ! 前缀以 -ExecutionPolicy Bypass 自行重跑，并确认 BOM/UTF8；搜不到则列 projects 下其他目录用 -ProjectDir 扫（后台任务/worktree/其他目录启动的会话各有独立目录）；脚本彻底不能用时手动 Get-ChildItem 按 LastWriteTime 排 + Select-String -Encoding UTF8 搜关键字"}
+]

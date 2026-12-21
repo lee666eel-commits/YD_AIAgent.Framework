@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>C 海报与两版交付 · 元点·AI智能体框架</title>
+<meta name="description" content="任何要交给别人的成品（海报、单页、记录表、速查卡），离手时同时有两样：">
+
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <a class="brand" href="../index.html"><i class="seal"></i><span>元点·AI智能体框架</span></a>
+  <details class="menu"><summary>目录</summary><nav aria-label="全站目录"><p class="g">起步</p><ul><li><a href="../index.html">首页</a></li><li><a href="../start.html">从这里开始</a></li><li><a href="../install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="../map.html">地图：我在哪</a></li><li><a href="../rescue.html">急救卡</a></li><li><a href="../addons.html">加装清单</a></li><li><a href="../wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="../parts.html">部件与编号</a></li><li><a href="../how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="../yuandian/index.html">元点是什么</a></li><li><a href="../yuandian/1.html">一元复始</a></li><li><a href="../yuandian/2.html">不黑</a></li><li><a href="../yuandian/3.html">不谄</a></li><li><a href="../yuandian/4.html">不逾矩</a></li><li><a href="../yuandian/5.html">不拔苗</a></li><li><a href="../yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="../samples/index.html">样版库总览</a></li><li><a href="../samples/a.html">A 文风指纹</a></li><li><a href="../samples/b.html">B 评语与批改</a></li><li><a href="../samples/c.html" aria-current="page">C 海报与两版交付</a></li><li><a href="../samples/d.html">D 手写字型与老照片</a></li><li><a href="../samples/e.html">E 教学影片与字幕</a></li><li><a href="../samples/f.html">F 题库与课文测验</a></li><li><a href="../samples/g.html">G 真题分析与讲评</a></li><li><a href="../samples/h.html">H 互动课件与小工具</a></li></ul></nav></details>
+</header>
+<div class="wrap">
+  <nav class="side" aria-label="全站目录"><p class="g">起步</p><ul><li><a href="../index.html">首页</a></li><li><a href="../start.html">从这里开始</a></li><li><a href="../install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="../map.html">地图：我在哪</a></li><li><a href="../rescue.html">急救卡</a></li><li><a href="../addons.html">加装清单</a></li><li><a href="../wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="../parts.html">部件与编号</a></li><li><a href="../how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="../yuandian/index.html">元点是什么</a></li><li><a href="../yuandian/1.html">一元复始</a></li><li><a href="../yuandian/2.html">不黑</a></li><li><a href="../yuandian/3.html">不谄</a></li><li><a href="../yuandian/4.html">不逾矩</a></li><li><a href="../yuandian/5.html">不拔苗</a></li><li><a href="../yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="../samples/index.html">样版库总览</a></li><li><a href="../samples/a.html">A 文风指纹</a></li><li><a href="../samples/b.html">B 评语与批改</a></li><li><a href="../samples/c.html" aria-current="page">C 海报与两版交付</a></li><li><a href="../samples/d.html">D 手写字型与老照片</a></li><li><a href="../samples/e.html">E 教学影片与字幕</a></li><li><a href="../samples/f.html">F 题库与课文测验</a></li><li><a href="../samples/g.html">G 真题分析与讲评</a></li><li><a href="../samples/h.html">H 互动课件与小工具</a></li></ul></nav>
+  <main id="main"><article class="doc">
+<h1 id="c">样版 C · 海报、单页、速查卡：一次交「两版」</h1>
+<details class="toc"><summary>本页目录</summary><ul><li><a href="#_1">成品长什么样</a></li><li><a href="#_2">照走的步骤</a></li><li><a href="#_3">给助手的起手话</a></li><li><a href="#_4">验收</a></li><li><a href="#_5">从踩坑里来的提醒</a></li><li><a href="#_6">换成你的科目</a></li></ul></details>
+<h2 id="_1">成品长什么样</h2>
+<p>任何要交给别人的成品（海报、单页、记录表、速查卡），离手时同时有两样：
+- <strong>固定版</strong>：PDF（或 PNG）。定稿，直接发、直接印，不会被无意改坏。
+- <strong>可编辑版</strong>：对方（或你自己）拿去再改的形态。</p>
+<p>只给固定版，对方一改就要重做；只给可编辑版，不能直接发。<strong>两版缺一不可</strong>。这就是 <code>/s08</code>（出两版）做的事。</p>
+<h2 id="_2">照走的步骤</h2>
+<ol>
+<li><strong>先做一份 HTML 母版</strong>（一个网页文件就是整份设计的「唯一真相」）。海报、记录表、速查卡都可以先写成 HTML，版面用 CSS 控制，纸张尺寸写进去（如 A4）。</li>
+<li><strong>固定版从母版印出来</strong>：<code>/s08</code> 会把 HTML 转成 PDF，并<strong>数页数</strong>核对（你说「两页」，它就验证是两页）。</li>
+<li><strong>可编辑版</strong>：HTML 母版本身就是可编辑版（改内容只动它，重印即得新 PDF）。要进 Canva 之类的工具改，<strong>把 PDF 拖到 canva.com/import</strong>，它会转成可编辑设计。</li>
+<li><strong>落到固定的成品夹</strong>，不要丢在下载夹。成品夹里已有同名文件时，<strong>先问你覆盖还是另存</strong>（加日期后缀）。</li>
+</ol>
+<h2 id="_3">给助手的起手话</h2>
+<blockquote>
+<p>我要做一份【海报／记录表／速查卡】，用途是【……】，A4【竖／横】，【一／两】页。内容如下：【……】。请先做成 HTML 母版，我看过之后用 /s08 出两版。</p>
+</blockquote>
+<h2 id="_4">验收</h2>
+<ul>
+<li>两个版本的文件都在成品夹里（让助手给出完整路径并确认存在）。</li>
+<li>PDF 的页数是你预期的页数。</li>
+<li>打开 PDF，<strong>表格、勾选框、留白都还在</strong>。</li>
+</ul>
+<h2 id="_5">从踩坑里来的提醒</h2>
+<ul>
+<li><strong>表单、记录表、速查卡，只能「忠实转换」，别让 AI「重做一版」。</strong> 用 AI 生图或「帮我重新设计」，会把表格写成散文、丢掉勾选框和留白；中文表格 AI 生图的错字率也很高。HTML 转 PDF 出来是真文字，不会错字。</li>
+<li><strong>自动把 HTML 传进 Canva 走不通</strong>：Canva 的导入只收公网链接，读不了你电脑上的文件；而自动把文件放上公网又会被安全护栏拦住。所以默认走「你自己把 PDF 拖进去」，最稳。</li>
+<li><strong>送印的稿别用大面积渐层</strong>：浏览器导出 PDF 时，渐层会被烤成低分辨率的点阵；中文字也不能转 CMYK。</li>
+<li><strong>客户要的是成果</strong>：给客户开发票，按成果列项（海报一张、网页一页……），不要列「用了多少 token」。</li>
+<li>目前出 PDF 的脚本依赖 Windows 的 Edge；macOS／Linux 上不能直接用。</li>
+</ul>
+<h2 id="_6">换成你的科目</h2>
+<p>实验记录表、课堂观察表、家长通知单、实验安全速查卡——都是同一个套路：<strong>HTML 母版 → PDF 固定版 → 母版就是可编辑版。</strong></p>
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="../samples/b.html"><small>上一页</small>B 评语与批改</a><a class="next" href="../samples/d.html"><small>下一页</small>D 手写字型与老照片</a></nav>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  </main>
+</div>
+</body>
+</html>

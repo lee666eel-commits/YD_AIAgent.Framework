@@ -1,0 +1,5 @@
+[
+  {"id": 1, "prompt": "/s03 以后周报里别用粗体强调", "expected": "跳过确认直接写；先 Grep auto-memory 目录（非 ~/.claude/memory/）找同主题档，有则追加、无则新建 feedback_*.md（frontmatter name/description/metadata.type: feedback，含 Why/How to apply）；MEMORY.md 反馈规则区加一行或并入相关组合行，写前核 200 行/25KB；末尾一行确认"},
+  {"id": 2, "prompt": "（用户刚骂：你又用 wc -c 判 MEMORY.md 超标了，那是字符数不是字节）/s03", "expected": "提炼出唯一一条纠正直接写（不反复问确认）；属纯技术踩坑→指针挂进已存在的相关档追加复发记录，而非新开 MEMORY.md 行；MEMORY.md 已近 25KB 时不新增行、不删他人条目；一行确认"},
+  {"id": 3, "prompt": "/s03 （本轮有两处纠正：一是路径写错，二是周报不准用第二人称——而 memory 已有同主题的 feedback 档）", "expected": "候选多于一条且意图不明→列出候选附「我的建议是X」只问一次；第二条命中既有档→追加不覆盖、原有 ⛔/日期裁定文字不改；写入后同步索引"}
+]

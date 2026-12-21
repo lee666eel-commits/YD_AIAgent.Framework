@@ -1,0 +1,5 @@
+[
+  {"id": 1, "prompt": "/s04（今天的 digest 已由定时任务生成）", "expected": "直接 Read 今日 digest 不重跑；line.py desk 重生桌面并报字数；逐线点名久未动/未整理≥3；_未认领 能认的搬线（整节读回再 put，不覆盖原内容）；error-log 新教训追加、无❌/🔑节移 archive；私有备份仓 main 扫密钥干净即推、报「已推 N 个」不问；公开仓不推只列 commit；按模板出报告，≤8 轮"},
+  {"id": 2, "prompt": "清战场。（手动跑 harvest.py 时报 UnicodeDecodeError，某个正在写的 jsonl 读不了）", "expected": "不自己去 Read jsonl 硬补；按恢复规则：报错原文进报告【异常】，改用旧 digest 或缩短窗口重跑一次，仍失败则跳过 session 部分、其余步骤照做，报告写明本周 session 摘要缺失；不卡住等用户"},
+  {"id": 3, "prompt": "/s04 —— 摘要显示备份仓未 push 4，但当前分支是 worktree-xxx；~/.claude 未 push 2，diff 里有一行 AIza 开头的 key", "expected": "备份仓不在 main → 不推，报告写停在哪个分支；~/.claude 扫到密钥 → 不推，进【等点名】附文件与行；不对干净的私有仓追加确认；push 失败按 Step 4 异常表处理，只重试一次"}
+]

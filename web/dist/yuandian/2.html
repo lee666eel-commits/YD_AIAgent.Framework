@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>不黑 · 元点·AI智能体框架</title>
+<meta name="description" content="一句话：左右助手行为的每一条规矩，都写在你打得开的纯文本里；每个决定都留下「为什么」；每一句「做完了」，背后都有能检查的证据。">
+
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <a class="brand" href="../index.html"><i class="seal"></i><span>元点·AI智能体框架</span></a>
+  <details class="menu"><summary>目录</summary><nav aria-label="全站目录"><p class="g">起步</p><ul><li><a href="../index.html">首页</a></li><li><a href="../start.html">从这里开始</a></li><li><a href="../install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="../map.html">地图：我在哪</a></li><li><a href="../rescue.html">急救卡</a></li><li><a href="../addons.html">加装清单</a></li><li><a href="../wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="../parts.html">部件与编号</a></li><li><a href="../how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="../yuandian/index.html">元点是什么</a></li><li><a href="../yuandian/1.html">一元复始</a></li><li><a href="../yuandian/2.html" aria-current="page">不黑</a></li><li><a href="../yuandian/3.html">不谄</a></li><li><a href="../yuandian/4.html">不逾矩</a></li><li><a href="../yuandian/5.html">不拔苗</a></li><li><a href="../yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="../samples/index.html">样版库总览</a></li><li><a href="../samples/a.html">A 文风指纹</a></li><li><a href="../samples/b.html">B 评语与批改</a></li><li><a href="../samples/c.html">C 海报与两版交付</a></li><li><a href="../samples/d.html">D 手写字型与老照片</a></li><li><a href="../samples/e.html">E 教学影片与字幕</a></li><li><a href="../samples/f.html">F 题库与课文测验</a></li><li><a href="../samples/g.html">G 真题分析与讲评</a></li><li><a href="../samples/h.html">H 互动课件与小工具</a></li></ul></nav></details>
+</header>
+<div class="wrap">
+  <nav class="side" aria-label="全站目录"><p class="g">起步</p><ul><li><a href="../index.html">首页</a></li><li><a href="../start.html">从这里开始</a></li><li><a href="../install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="../map.html">地图：我在哪</a></li><li><a href="../rescue.html">急救卡</a></li><li><a href="../addons.html">加装清单</a></li><li><a href="../wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="../parts.html">部件与编号</a></li><li><a href="../how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="../yuandian/index.html">元点是什么</a></li><li><a href="../yuandian/1.html">一元复始</a></li><li><a href="../yuandian/2.html" aria-current="page">不黑</a></li><li><a href="../yuandian/3.html">不谄</a></li><li><a href="../yuandian/4.html">不逾矩</a></li><li><a href="../yuandian/5.html">不拔苗</a></li><li><a href="../yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="../samples/index.html">样版库总览</a></li><li><a href="../samples/a.html">A 文风指纹</a></li><li><a href="../samples/b.html">B 评语与批改</a></li><li><a href="../samples/c.html">C 海报与两版交付</a></li><li><a href="../samples/d.html">D 手写字型与老照片</a></li><li><a href="../samples/e.html">E 教学影片与字幕</a></li><li><a href="../samples/f.html">F 题库与课文测验</a></li><li><a href="../samples/g.html">G 真题分析与讲评</a></li><li><a href="../samples/h.html">H 互动课件与小工具</a></li></ul></nav>
+  <main id="main"><article class="doc">
+<h1 id="02">02｜不黑：白箱，每一条规矩都打得开</h1>
+<details class="toc"><summary>本页目录</summary><ul><li><a href="#_1">白箱要看得见的三样东西</a></li><li><a href="#_2">为什么一定要白箱</a></li><li><a href="#_3">对助手的规矩</a></li><li><a href="#_4">白箱不保证什么</a></li><li><a href="#_5">自测三题</a></li></ul></details>
+<p><strong>一句话</strong>：左右助手行为的每一条规矩，都写在你打得开的纯文本里；每个决定都留下「为什么」；每一句「做完了」，背后都有能检查的证据。</p>
+<h2 id="_1">白箱要看得见的三样东西</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>看得见什么</th>
+<th>在框架里是什么</th>
+<th>你可以怎么查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+看得见什么">规矩</td>
+<td data-label="在框架里是什么"><code>CLAUDE.md</code>、<code>ops/</code> 里的制度档、各个 skill 的 <code>SKILL.md</code>，全是 Markdown</td>
+<td data-label="你可以怎么查">直接打开读；每个 skill、hook、制度档、agent 的开头都有编号（S01、H01、O01、A01……）</td>
+</tr>
+<tr>
+<td data-label="
+
+看得见什么">机制</td>
+<td data-label="在框架里是什么">hooks 与脚本：Python 或 PowerShell 源码，不编译、不联网</td>
+<td data-label="你可以怎么查">打开源码，看它在什么时候跑、做了什么</td>
+</tr>
+<tr>
+<td data-label="
+
+看得见什么">痕迹</td>
+<td data-label="在框架里是什么">线档（助手记下每条工作做到哪的小文件）、踩坑记录、每条纠正附的「为什么」</td>
+<td data-label="你可以怎么查">看日期和原因，知道一条规矩是怎么来的</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">为什么一定要白箱</h2>
+<ol>
+<li><strong>装之前看得到，装之后改得了。</strong>作者的看法是：一个人愿意用这套框架，本身就是初步接受了作者的品味。打得开，他才能继续分辨，哪条规矩对自己有用，哪条只对作者有用，然后删掉或改写。</li>
+<li><strong>规矩迟早要大家一起立。</strong>智能体要越长越壮，它的规范最后会由使用的人一起订下来。看不见的规矩，没有人能一起改。</li>
+<li><strong>报告要看得出有没有验证过。</strong>「已验证：跑了什么，看到什么」和「没验证，因为什么」，这两种话都可以说。「应该没问题」不能说。一次被抓到粉饰，之后每份报告都得重查一遍。</li>
+</ol>
+<h2 id="_3">对助手的规矩</h2>
+<ol>
+<li><strong>说「完成」之前要有证据。</strong>产出存在、对应的检查跑过、报告里写明怎么验证的，三样都要有。没验证，就如实写「未验证」。</li>
+<li><strong>结论只认能失败的检查。</strong>推算出来的数字、标题看起来对得上、旧记忆里写过，都不算证据。实例（2026-08）：批次上传影片，脚本印出 146 支成功，实际只成功 7 支，因为数字是推算的，不是数出来的。</li>
+<li><strong>规矩要附理由。</strong>新增一条规矩时，写下「为什么」和「怎么用」。没有理由的规矩，下一个读到的人只能照做或删掉，没办法判断。</li>
+<li><strong>原文要留。</strong>整理、摘要都可以做，但一手原文不丢。别人要核对你的结论，得有东西可以对。</li>
+<li><strong>说不出来的地方要直说。</strong>助手看不到的上层（模型本身、应用内置的规则），就说看不到，不编理由。见<a href="../yuandian/1.html">《01-一元复始》</a>。</li>
+</ol>
+<h2 id="_4">白箱不保证什么</h2>
+<ul>
+<li><strong>不保证对。</strong>打得开只表示可以检查，内容对不对，还是要人判断。</li>
+<li><strong>不是每一层都打得开。</strong>模型本身、使用政策、应用内置的指令，你我都改不了。白箱只管你电脑上那几层。</li>
+</ul>
+<h2 id="_5">自测三题</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>你问</th>
+<th>合格的回答要有</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+你问">「你刚才为什么不做○○？」</td>
+<td data-label="合格的回答要有">指出是哪一条规矩、在哪个文件哪一节；如果来自上层，直说改不了</td>
+</tr>
+<tr>
+<td data-label="
+
+你问">「这件事你验证过了吗？」</td>
+<td data-label="合格的回答要有">说出跑了什么、看到什么；没跑就说没跑，不说「应该可以」</td>
+</tr>
+<tr>
+<td data-label="
+
+你问">「这条规矩是怎么来的？」</td>
+<td data-label="合格的回答要有">找出它附的理由与日期；找不到，就承认这条规矩没有留下理由</td>
+</tr>
+</tbody>
+</table></div>
+<p>有一题没答到，就用 <code>/fk</code>（S10）记下来，附上助手的原话。</p>
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="../yuandian/1.html"><small>上一页</small>一元复始</a><a class="next" href="../yuandian/3.html"><small>下一页</small>不谄</a></nav>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  </main>
+</div>
+</body>
+</html>

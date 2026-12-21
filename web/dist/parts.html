@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>部件与编号 · 元点·AI智能体框架</title>
+<meta name="description" content="每个部件都有一个出厂编号（技能 S、钩子 H、制度文件 O、代理 A、工具 T），写在各自文件的开头。出厂时每个技能的名字就是它的编号（输入 /s01 即可使用）。">
+
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <a class="brand" href="index.html"><i class="seal"></i><span>元点·AI智能体框架</span></a>
+  <details class="menu"><summary>目录</summary><nav aria-label="全站目录"><p class="g">起步</p><ul><li><a href="index.html">首页</a></li><li><a href="start.html">从这里开始</a></li><li><a href="install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="map.html">地图：我在哪</a></li><li><a href="rescue.html">急救卡</a></li><li><a href="addons.html">加装清单</a></li><li><a href="wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="parts.html" aria-current="page">部件与编号</a></li><li><a href="how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="yuandian/index.html">元点是什么</a></li><li><a href="yuandian/1.html">一元复始</a></li><li><a href="yuandian/2.html">不黑</a></li><li><a href="yuandian/3.html">不谄</a></li><li><a href="yuandian/4.html">不逾矩</a></li><li><a href="yuandian/5.html">不拔苗</a></li><li><a href="yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="samples/index.html">样版库总览</a></li><li><a href="samples/a.html">A 文风指纹</a></li><li><a href="samples/b.html">B 评语与批改</a></li><li><a href="samples/c.html">C 海报与两版交付</a></li><li><a href="samples/d.html">D 手写字型与老照片</a></li><li><a href="samples/e.html">E 教学影片与字幕</a></li><li><a href="samples/f.html">F 题库与课文测验</a></li><li><a href="samples/g.html">G 真题分析与讲评</a></li><li><a href="samples/h.html">H 互动课件与小工具</a></li></ul></nav></details>
+</header>
+<div class="wrap">
+  <nav class="side" aria-label="全站目录"><p class="g">起步</p><ul><li><a href="index.html">首页</a></li><li><a href="start.html">从这里开始</a></li><li><a href="install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="map.html">地图：我在哪</a></li><li><a href="rescue.html">急救卡</a></li><li><a href="addons.html">加装清单</a></li><li><a href="wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="parts.html" aria-current="page">部件与编号</a></li><li><a href="how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="yuandian/index.html">元点是什么</a></li><li><a href="yuandian/1.html">一元复始</a></li><li><a href="yuandian/2.html">不黑</a></li><li><a href="yuandian/3.html">不谄</a></li><li><a href="yuandian/4.html">不逾矩</a></li><li><a href="yuandian/5.html">不拔苗</a></li><li><a href="yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="samples/index.html">样版库总览</a></li><li><a href="samples/a.html">A 文风指纹</a></li><li><a href="samples/b.html">B 评语与批改</a></li><li><a href="samples/c.html">C 海报与两版交付</a></li><li><a href="samples/d.html">D 手写字型与老照片</a></li><li><a href="samples/e.html">E 教学影片与字幕</a></li><li><a href="samples/f.html">F 题库与课文测验</a></li><li><a href="samples/g.html">G 真题分析与讲评</a></li><li><a href="samples/h.html">H 互动课件与小工具</a></li></ul></nav>
+  <main id="main"><article class="doc">
+<h1 id="_1">部件与编号</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>部件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+编号">H01、H02</td>
+<td data-label="部件"><code>hooks/line.py</code> + <code>hooks/load-active.py</code></td>
+<td data-label="作用">线档系统本体：开场注入桌面；每轮结束自动记断点、按关键词认线</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S01、S02</td>
+<td data-label="部件"><code>skills/s01</code> <code>s02</code></td>
+<td data-label="作用">认领一条线／整理线档（都是可选的，断点自动记）</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S03</td>
+<td data-label="部件"><code>skills/s03</code></td>
+<td data-label="作用">把你的纠正即时存成记忆规则</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S04</td>
+<td data-label="部件"><code>skills/s04</code></td>
+<td data-label="作用">每周一次体检：线档、报错日志、备份仓状态</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S05</td>
+<td data-label="部件"><code>skills/s05</code></td>
+<td data-label="作用">误关窗口／断电后找回对话</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S06</td>
+<td data-label="部件"><code>skills/s06</code></td>
+<td data-label="作用">装别人的 skill／工具之前先做外连与破坏性扫描</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S07</td>
+<td data-label="部件"><code>skills/s07</code></td>
+<td data-label="作用">判断一篇文章／论文跟你的工作有没有关系</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S08</td>
+<td data-label="部件"><code>skills/s08</code></td>
+<td data-label="作用">成品一次交两版：可编辑版＋固定 PDF 版</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S09、T01</td>
+<td data-label="部件"><code>skills/s09</code> + <code>tools/rename.py</code> + <code>names.json</code></td>
+<td data-label="作用"><strong>第一次用先跑它</strong>：由你给助手和每个工具起名字，一键改完所有引用，随时可再改、可改回</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">S10</td>
+<td data-label="部件"><code>skills/s10</code></td>
+<td data-label="作用">测试反馈 <code>/fk</code>：随手记问题，只存在你自己的电脑，自动去除学生个资，送不送由你决定</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">O01–O04</td>
+<td data-label="部件"><code>ops/</code></td>
+<td data-label="作用">派工、验收、判断准则、Windows 常见坑</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">A01</td>
+<td data-label="部件"><code>agents/verifier.md</code></td>
+<td data-label="作用">独立验收员（产出者不自己验收）</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">—</td>
+<td data-label="部件"><code>memory-template/</code></td>
+<td data-label="作用">起始的 <code>memory/</code>：一条示例线＋<code>error-log.md</code> 模板</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">—</td>
+<td data-label="部件"><code>CLAUDE.snippet.md</code></td>
+<td data-label="作用">贴进你的 <code>CLAUDE.md</code>：告诉助手 <code>ops/</code> 何时读、两条铁律、它上面还有哪些改不了的层（元观点）、元点六条、skill 触发词（<strong>没有它 ops/ 不会被读到</strong>）</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">—</td>
+<td data-label="部件"><code>settings.snippet.json</code></td>
+<td data-label="作用">要合并进 <code>settings.json</code> 的 hooks 接线</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">—</td>
+<td data-label="部件"><code>../docs/</code>（在 <code>core/</code> 外面）</td>
+<td data-label="作用"><strong>新手路径</strong>：地图、急救卡、加装清单、起手建资料库、元点六篇，以及 8 个「照着走一遍」的样版</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">编号与命名</h2>
+<p>每个部件都有一个出厂<strong>编号</strong>（技能 S、钩子 H、制度文件 O、代理 A、工具 T），写在各自文件的开头。出厂时每个技能的名字就是它的编号（输入 <code>/s01</code> 即可使用）。</p>
+<ul>
+<li><strong>命名由你定</strong>：每次使用一个还没起名的技能前，助手会问一句要不要起名。不起就继续用编号，下次再问一次。我相信你们会起，起了就不再问。</li>
+<li><strong>编号永远有效</strong>：就算你把它们都改成了自己的名字，<strong>出错时请告诉作者编号</strong>（如「S04 报错了」）。他靠编号对上手里的原版架构，不必猜你的名字指哪一个。要找作者，请在本仓库的 Issues 留言。</li>
+<li>想看编号对应什么：上面的表；想改名：<code>/s09</code>。</li>
+</ul>
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="wiki.html"><small>上一页</small>起手建资料库</a><a class="next" href="how.html"><small>下一页</small>原理与安全</a></nav>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  </main>
+</div>
+</body>
+</html>

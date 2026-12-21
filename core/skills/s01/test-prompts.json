@@ -1,0 +1,5 @@
+[
+  {"id": 1, "prompt": "/s01 周报", "expected": "跑 line.py claim \"周报\"，保留 [[claim:周报]] 标记，回三行：现况一句、断点、待裁"},
+  {"id": 2, "prompt": "接着做论文", "expected": "按 aliases 认到对应线；线档有未整理条目→先整理(见 /s02)再开工"},
+  {"id": 3, "prompt": "切到年会筹备", "expected": "无唯一匹配→列出现有线名问是哪条；确认是新线才按格式建 memory/lines/年会筹备.md(frontmatter 含 line/status/updated/breakpoint/aliases)"}
+]

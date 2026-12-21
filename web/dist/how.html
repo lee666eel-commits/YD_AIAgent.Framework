@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>原理与安全 · 元点·AI智能体框架</title>
+<meta name="description" content="每条工作线＝memory/lines/ 下一个 .md 档。你照常聊天；每轮结束 hook 把「你说了什么／助手最后说了什么」记进最贴近的那条线的「未整理」区；下次开场 hook ">
+
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <a class="brand" href="index.html"><i class="seal"></i><span>元点·AI智能体框架</span></a>
+  <details class="menu"><summary>目录</summary><nav aria-label="全站目录"><p class="g">起步</p><ul><li><a href="index.html">首页</a></li><li><a href="start.html">从这里开始</a></li><li><a href="install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="map.html">地图：我在哪</a></li><li><a href="rescue.html">急救卡</a></li><li><a href="addons.html">加装清单</a></li><li><a href="wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="parts.html">部件与编号</a></li><li><a href="how.html" aria-current="page">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="yuandian/index.html">元点是什么</a></li><li><a href="yuandian/1.html">一元复始</a></li><li><a href="yuandian/2.html">不黑</a></li><li><a href="yuandian/3.html">不谄</a></li><li><a href="yuandian/4.html">不逾矩</a></li><li><a href="yuandian/5.html">不拔苗</a></li><li><a href="yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="samples/index.html">样版库总览</a></li><li><a href="samples/a.html">A 文风指纹</a></li><li><a href="samples/b.html">B 评语与批改</a></li><li><a href="samples/c.html">C 海报与两版交付</a></li><li><a href="samples/d.html">D 手写字型与老照片</a></li><li><a href="samples/e.html">E 教学影片与字幕</a></li><li><a href="samples/f.html">F 题库与课文测验</a></li><li><a href="samples/g.html">G 真题分析与讲评</a></li><li><a href="samples/h.html">H 互动课件与小工具</a></li></ul></nav></details>
+</header>
+<div class="wrap">
+  <nav class="side" aria-label="全站目录"><p class="g">起步</p><ul><li><a href="index.html">首页</a></li><li><a href="start.html">从这里开始</a></li><li><a href="install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="map.html">地图：我在哪</a></li><li><a href="rescue.html">急救卡</a></li><li><a href="addons.html">加装清单</a></li><li><a href="wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="parts.html">部件与编号</a></li><li><a href="how.html" aria-current="page">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="yuandian/index.html">元点是什么</a></li><li><a href="yuandian/1.html">一元复始</a></li><li><a href="yuandian/2.html">不黑</a></li><li><a href="yuandian/3.html">不谄</a></li><li><a href="yuandian/4.html">不逾矩</a></li><li><a href="yuandian/5.html">不拔苗</a></li><li><a href="yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="samples/index.html">样版库总览</a></li><li><a href="samples/a.html">A 文风指纹</a></li><li><a href="samples/b.html">B 评语与批改</a></li><li><a href="samples/c.html">C 海报与两版交付</a></li><li><a href="samples/d.html">D 手写字型与老照片</a></li><li><a href="samples/e.html">E 教学影片与字幕</a></li><li><a href="samples/f.html">F 题库与课文测验</a></li><li><a href="samples/g.html">G 真题分析与讲评</a></li><li><a href="samples/h.html">H 互动课件与小工具</a></li></ul></nav>
+  <main id="main"><article class="doc">
+<h1 id="_1">原理与安全</h1>
+<h2 id="_2">它怎么运作</h2>
+<p>每条工作线＝<code>memory/lines/</code> 下一个 .md 档。你照常聊天；每轮结束 hook 把「你说了什么／助手最后说了什么」记进最贴近的那条线的「未整理」区；下次开场 hook 把所有线的断点拼成桌面注入。你不用喊任何命令。</p>
+<h2 id="_3">网络与权限</h2>
+<ul>
+<li>框架本身不联网、不回传任何东西，所有记录都在你自己电脑的 <code>~/.claude/</code> 里。</li>
+<li>会碰网络的只有你主动触发的：S06（<code>git clone</code> 你给的链接）、S07（读你给的网页）、S04（若你配了备份仓，扫完密钥后会 <code>git push</code> 到<strong>你自己的</strong>私有备份仓；不想自动推就删掉 <code>skills/s04/SKILL.md</code> Step 4 的推送一条）。</li>
+<li>删除、覆盖已有内容、对外发布、花钱：助手一律要先问你（两条铁律在 <code>CLAUDE.snippet.md</code> 与开场注入里）。</li>
+</ul>
+<p><code>scan/install_test.py</code> 随包附上，供你自己验证安装。</p>
+<p>本框架由个人制作，与 Anthropic 没有隶属关系，也不是官方产品。</p>
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="parts.html"><small>上一页</small>部件与编号</a><a class="next" href="yuandian/index.html"><small>下一页</small>元点是什么</a></nav>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>D 手写字型与老照片 · 元点·AI智能体框架</title>
+<meta name="description" content="这是两个互不相干的小项目，都有一个共同点：先把「配对」这件事做成结构，不靠猜。">
+
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <a class="brand" href="../index.html"><i class="seal"></i><span>元点·AI智能体框架</span></a>
+  <details class="menu"><summary>目录</summary><nav aria-label="全站目录"><p class="g">起步</p><ul><li><a href="../index.html">首页</a></li><li><a href="../start.html">从这里开始</a></li><li><a href="../install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="../map.html">地图：我在哪</a></li><li><a href="../rescue.html">急救卡</a></li><li><a href="../addons.html">加装清单</a></li><li><a href="../wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="../parts.html">部件与编号</a></li><li><a href="../how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="../yuandian/index.html">元点是什么</a></li><li><a href="../yuandian/1.html">一元复始</a></li><li><a href="../yuandian/2.html">不黑</a></li><li><a href="../yuandian/3.html">不谄</a></li><li><a href="../yuandian/4.html">不逾矩</a></li><li><a href="../yuandian/5.html">不拔苗</a></li><li><a href="../yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="../samples/index.html">样版库总览</a></li><li><a href="../samples/a.html">A 文风指纹</a></li><li><a href="../samples/b.html">B 评语与批改</a></li><li><a href="../samples/c.html">C 海报与两版交付</a></li><li><a href="../samples/d.html" aria-current="page">D 手写字型与老照片</a></li><li><a href="../samples/e.html">E 教学影片与字幕</a></li><li><a href="../samples/f.html">F 题库与课文测验</a></li><li><a href="../samples/g.html">G 真题分析与讲评</a></li><li><a href="../samples/h.html">H 互动课件与小工具</a></li></ul></nav></details>
+</header>
+<div class="wrap">
+  <nav class="side" aria-label="全站目录"><p class="g">起步</p><ul><li><a href="../index.html">首页</a></li><li><a href="../start.html">从这里开始</a></li><li><a href="../install.html">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="../map.html">地图：我在哪</a></li><li><a href="../rescue.html">急救卡</a></li><li><a href="../addons.html">加装清单</a></li><li><a href="../wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="../parts.html">部件与编号</a></li><li><a href="../how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="../yuandian/index.html">元点是什么</a></li><li><a href="../yuandian/1.html">一元复始</a></li><li><a href="../yuandian/2.html">不黑</a></li><li><a href="../yuandian/3.html">不谄</a></li><li><a href="../yuandian/4.html">不逾矩</a></li><li><a href="../yuandian/5.html">不拔苗</a></li><li><a href="../yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="../samples/index.html">样版库总览</a></li><li><a href="../samples/a.html">A 文风指纹</a></li><li><a href="../samples/b.html">B 评语与批改</a></li><li><a href="../samples/c.html">C 海报与两版交付</a></li><li><a href="../samples/d.html" aria-current="page">D 手写字型与老照片</a></li><li><a href="../samples/e.html">E 教学影片与字幕</a></li><li><a href="../samples/f.html">F 题库与课文测验</a></li><li><a href="../samples/g.html">G 真题分析与讲评</a></li><li><a href="../samples/h.html">H 互动课件与小工具</a></li></ul></nav>
+  <main id="main"><article class="doc">
+<h1 id="d">样版 D · 手写字型与老照片扫描</h1>
+<details class="toc"><summary>本页目录</summary><ul><li><a href="#d1">D1 把你的字迹做成字体</a></li><li><a href="#d2">D2 把扫描的老相簿裁成单张照片</a></li><li><a href="#_9">换成你的科目</a></li></ul></details>
+<p>这是两个互不相干的小项目，都有一个共同点：<strong>先把「配对」这件事做成结构，不靠猜。</strong></p>
+<hr />
+<h2 id="d1">D1　把你的字迹做成字体</h2>
+<h3 id="_1">成品长什么样</h3>
+<p>一个 <code>.ttf</code> 字体文件，装进电脑就能用，字形是<strong>你自己的真笔迹</strong>，一个字对一个字描出来。</p>
+<h3 id="_2">这个做法能做什么、不能做什么</h3>
+<ul>
+<li><strong>能</strong>：1:1 描摹——你写了哪个字，就得到哪个字。零成本、离线、永久，不依赖任何平台。</li>
+<li><strong>不能</strong>：用几十个字推出整套几千字（那种「生成式补全」需要训练过的字形模型，本机做不到那个质量）。
+想补足常用字，是另一条路（用模型补字，并要逐字验收），不要把两者混在一起。</li>
+</ul>
+<h3 id="_3">照走的步骤</h3>
+<ol>
+<li>出一张 <strong>A4 样张</strong>：四角有定位方块，每格有灰色的范字，另外存一份 <code>manifest.json</code>，记录「第几格是哪个字」。</li>
+<li>你<strong>用笔写</strong>，手机拍照。</li>
+<li>一个脚本读照片、按定位方块摆正、按 <code>manifest.json</code> 一格一格切出来、描成字形，输出 <code>.ttf</code> 和一张<strong>检查图</strong>。</li>
+<li>看检查图，挑出写坏的字，重写那一格，再跑一次。</li>
+</ol>
+<h3 id="_4">关键设计</h3>
+<p><strong>「字 ↔ 格」的对应关系由 <code>manifest.json</code> 一份文件说了算</strong>，配对是结构决定的，不是靠程序猜出来的。这就避开了「写错位、字和码位对不上」这一类最难发现的错误。</p>
+<h3 id="_5">提醒</h3>
+<ul>
+<li>另有一条「用触屏笔直接写」的路，配对更精确，但它是<strong>另一套字体</strong>，别把它当真笔迹拿去交差。</li>
+<li>工具脚本的文件名和路径尽量用英文，避开中文路径带来的各种怪问题（见 <code>ops/TRAPS.md</code>）。</li>
+</ul>
+<hr />
+<h2 id="d2">D2　把扫描的老相簿裁成单张照片</h2>
+<h3 id="_6">成品长什么样</h3>
+<p>一个文件夹，里面是<strong>一张一张干净的照片</strong>，方向已转正、命名统一，不再是一整页相簿。</p>
+<h3 id="_7">照走的步骤</h3>
+<ol>
+<li>每页相簿扫描成一张大图（一页两面）。</li>
+<li><strong>先看版面</strong>：每页有几排几列、照片大小是否一致——找出规律，<strong>先校准一次</strong>，后面的页就照这个规律裁。</li>
+<li><strong>试裁一页，肉眼核对</strong>，再批量。</li>
+<li>转正方向：<strong>别信算法的自动判断</strong>（老照片上自动判断方向，两种做法都试过，都不可靠）；每张的方向要由你肉眼核对过再转。</li>
+<li>统一命名，放进归档夹。</li>
+</ol>
+<h3 id="_8">提醒</h3>
+<ul>
+<li>作者的那批相簿，扫描跨页的<strong>左边一列是「半张、残缺、重复」</strong>，只裁右边两排。你的相簿规律可能不同——所以第 2 步「先看版面」不能省。</li>
+<li>批量处理前先<strong>检测重复的相簿</strong>，别把同一本裁两遍。</li>
+<li>原件扫描档<strong>不动</strong>，裁出来的放新夹。</li>
+</ul>
+<hr />
+<h2 id="_9">换成你的科目</h2>
+<p>D1 的思路适合任何「要把人的手写变成可复用资源」的事（板书字体、学生作品集）。D2 的思路适合任何「一页里有很多对象要拆开」的扫描：实验记录、旧试卷、学生作品。</p>
+  </article>
+  <nav class="pager" aria-label="翻页"><a class="prev" href="../samples/c.html"><small>上一页</small>C 海报与两版交付</a><a class="next" href="../samples/e.html"><small>下一页</small>E 教学影片与字幕</a></nav>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+"""Install the core into a throwaway HOME and run the real entry points: python scan/install_test.py"""
+import json, os, re, shutil, subprocess, sys, tempfile
+sys.stdout.reconfigure(encoding='utf-8')
+
+CORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'core')
+home = tempfile.mkdtemp(prefix='sbhome_')
+cl = os.path.join(home, '.claude')
+for sub in ('skills', 'hooks', 'ops', 'agents'):
+    shutil.copytree(os.path.join(CORE, sub), os.path.join(cl, sub))
+shutil.copytree(os.path.join(CORE, 'memory-template'), os.path.join(cl, 'memory'))
+env = dict(os.environ, HOME=home, USERPROFILE=home, PYTHONUTF8='1')
+for k in ('MEM_DIR', 'ACTIVE_PATH', 'HISTORY_PATH', 'CTB_PROJ_DIR', 'CTB_REPOS'):
+    env.pop(k, None)
+
+
+def run(cmd, stdin=None):
+    r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, encoding='utf-8', env=env, timeout=120)
+    return r.returncode, (r.stdout or '') + (r.stderr or '')
+
+
+py = sys.executable
+PS = shutil.which('powershell') or shutil.which('pwsh')  # Windows PowerShell 5.1 or PowerShell 7
+# Windows: Git only puts Git\cmd on PATH, so look where Claude Code looks; skip WSL's System32 bash
+BASH = shutil.which('bash')
+if sys.platform == 'win32':
+    BASH = next((b for b in (os.path.join(os.environ.get(v, ''), *d, 'Git', 'bin', 'bash.exe')
+                             for v, d in (('ProgramFiles', ()), ('LOCALAPPDATA', ('Programs',)))) if os.path.isfile(b)),
+                None if 'system32' in (BASH or '').lower() else BASH)
+print('platform:', sys.platform, '| powershell:', PS, '| bash:', BASH)
+# 1 desk + claim
+rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'desk'])
+assert rc == 0 and 'lines' in out, out
+rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'claim', 'demo'])
+assert rc == 0 and out.startswith('[[claim:示例线]]'), out
+print('1 desk/claim OK')
+
+# 2 load-active emits valid SessionStart JSON containing the desk
+rc, out = run([py, os.path.join(cl, 'hooks', 'load-active.py')])
+j = json.loads(out)
+ctx = j['hookSpecificOutput']['additionalContext']
+assert '示例线' in ctx and '桌面' in ctx, ctx
+print('2 load-active OK')
+
+# 3 Stop hook auto-routes by alias, appends to the line's 未整理
+sid = 'sandbox-0001-aaaa'
+hist = os.path.join(cl, 'history.jsonl')
+open(hist, 'w', encoding='utf-8').write(json.dumps({'display': '继续做 demo 的第二步', 'sessionId': sid}, ensure_ascii=False) + '\n')
+rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'breakpoint'],
+              json.dumps({'session_id': sid, 'transcript_path': os.path.join(home, 'none.jsonl'), 'hook_event_name': 'Stop'}))
+assert rc == 0 and out.strip() == '{}', out
+t = open(os.path.join(cl, 'memory', 'lines', '示例线.md'), encoding='utf-8').read()
+assert f'<!-- sid:{sid} -->' in t and '用户说：「继续做 demo 的第二步」' in t, t
+print('3 Stop hook auto-route OK')
+
+# 3b a Desktop 'Code' session never writes history.jsonl: the prompt must come from the transcript
+tp = os.path.join(home, 'desktop.jsonl')
+open(tp, 'w', encoding='utf-8').write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': '桌面版继续做 demo'}}, ensure_ascii=False) + '\n')
+rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'breakpoint'],
+              json.dumps({'session_id': 'desktop-0002', 'transcript_path': tp, 'hook_event_name': 'Stop'}))
+t = open(os.path.join(cl, 'memory', 'lines', '示例线.md'), encoding='utf-8').read()
+assert rc == 0 and '桌面版继续做 demo' in t, (rc, out, t)
+print('3b Desktop session auto-route OK')
+
+# 4 harvest.py finds a session under the HOME-derived project dir
+proj = os.path.join(cl, 'projects', re.sub(r'[^A-Za-z0-9]', '-', home))
+os.makedirs(proj)
+with open(os.path.join(proj, 'abcd1234.jsonl'), 'w', encoding='utf-8') as f:
+    f.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': '帮我写周报'}}, ensure_ascii=False) + '\n')
+    f.write(json.dumps({'type': 'assistant', 'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': 'result: 周报写好了'}]}}, ensure_ascii=False) + '\n')
+rc, out = run([py, os.path.join(cl, 'skills', 's04', 'harvest.py')])
+assert rc == 0 and 'sessions=1' in out, out
+digest = [l for l in out.splitlines() if l.endswith('.md')][0]
+d = open(digest, encoding='utf-8').read()
+assert 'result: 周报写好了' in d and '帮我写周报' in d, d
+print('4 harvest OK')
+
+# 5 recover/sessions.ps1 lists that session with default (HOME-derived) ProjectDir
+if PS:
+    rc, out = run([PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(cl, 'skills', 's05', 'sessions.ps1'), '-Count', '5'])
+    assert rc == 0 and 'abcd1234' in out and '帮我写周报' in out, out
+    print('5 recover list OK')
+else:
+    print('5 SKIPPED (no PowerShell)')
+
+# 6 fb-audit.ps1 on a temp memory dir
+m = os.path.join(home, 'automem')
+os.makedirs(m)
+open(os.path.join(m, 'MEMORY.md'), 'w', encoding='utf-8').write('# idx\n')
+open(os.path.join(m, 'feedback_orphan.md'), 'w', encoding='utf-8').write('x\n')
+if PS:
+    rc, out = run([PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(cl, 'skills', 's04', 'fb-audit.ps1'), '-m', m])
+    assert rc == 0 and 'feedback_orphan' in out, out
+    print('6 fb-audit OK')
+else:
+    print('6 SKIPPED (no PowerShell)')
+# 7 the hook wiring snippet is valid JSON, wires all four events to our scripts
+snip = json.load(open(os.path.join(CORE, 'settings.snippet.json'), encoding='utf-8'))
+assert set(snip['hooks']) == {'SessionStart', 'PreCompact', 'SessionEnd', 'Stop'}, snip.keys()
+assert '_说明' not in snip and 'line.py' in json.dumps(snip) and 'load-active.py' in json.dumps(snip)
+print('7 settings snippet OK')
+# 7b run the snippet's real commands through a shell, the way Claude Code does
+if BASH:
+    cmds = {e: g['hooks'][0]['command'] for e, groups in snip['hooks'].items() for g in groups[-1:]}
+    stop_cmd = snip['hooks']['Stop'][0]['hooks'][0]['command']
+    rc, out = run([BASH, '-c', stop_cmd], json.dumps({'session_id': sid, 'transcript_path': os.path.join(home, 'none.jsonl'), 'hook_event_name': 'Stop'}))
+    assert rc == 0 and out.strip() == '{}', ('Stop command', rc, out)
+    start_cmd = snip['hooks']['SessionStart'][0]['hooks'][1]['command']
+    rc, out = run([BASH, '-c', start_cmd])
+    assert rc == 0 and '示例线' in json.loads(out)['hookSpecificOutput']['additionalContext'], ('SessionStart command', rc, out)
+    print('7b snippet commands run in bash OK')
+else:
+    print('7b SKIPPED (no bash)')
+rc, out = run([py, os.path.join(CORE, 'tools', 'rename.py'), '--selftest'])
+assert rc == 0 and 'selftest OK' in out, out
+print('8 rename tool OK')
+# 9 numbering: every skill dir is a factory number, carries its own number line, and (except the naming tool) the naming-ask block
+names = json.load(open(os.path.join(CORE, 'names.json'), encoding='utf-8'))['skills']
+dirs = sorted(d for d in os.listdir(os.path.join(CORE, 'skills')))
+assert dirs == sorted(names) and all(re.fullmatch(r's\d\d', d) for d in dirs), (dirs, list(names))
+for d in dirs:
+    body = open(os.path.join(CORE, 'skills', d, 'SKILL.md'), encoding='utf-8').read()
+    ident = 'S' + d[1:]
+    assert f'编号 {ident}' in body, d
+    assert d == 's09' or '命名询问' in body, f'{d} lacks the naming-ask block'
+print('9 numbering OK')
+# 10 S10 feedback: its own selftest, then the factory preset name 'fk' really takes effect after rename --apply
+rc, out = run([py, os.path.join(CORE, 'skills', 's10', 'fk.py'), 'selftest'])
+assert rc == 0 and 'selftest OK' in out, out
+c2 = os.path.join(home, 'core2')
+shutil.copytree(CORE, c2)
+rc, out = run([py, os.path.join(c2, 'tools', 'rename.py'), '--apply'])
+assert rc == 0, out
+fkmd = os.path.join(c2, 'skills', 'fk', 'SKILL.md')
+assert os.path.isfile(fkmd) and not os.path.isdir(os.path.join(c2, 'skills', 's10')), 'rename --apply did not turn s10 into fk'
+assert re.search(r'(?m)^name: fk\r?$', open(fkmd, encoding='utf-8').read()), 'frontmatter name not fk'
+rc, out = run([py, os.path.join(c2, 'skills', 'fk', 'fk.py'), 'selftest'])
+assert rc == 0 and 'selftest OK' in out, out
+print('10 fk selftest + preset name OK')
+shutil.rmtree(home, ignore_errors=True)
+if sys.platform == 'win32' and not BASH:
+    sys.exit('NOT OK: 找不到 Git Bash，hook 在 Windows 上不会生效。请先装 Git for Windows。')
+print('ALL OK')

@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "MEM_DIR=\"$HOME/.claude/memory\"; mkdir -p \"$MEM_DIR\"; [ -f \"$MEM_DIR/ACTIVE.md\" ] || echo '# ACTIVE' > \"$MEM_DIR/ACTIVE.md\"; echo '{}'",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "MEM_DIR=\"$HOME/.claude/memory\"; ACTIVE=\"$MEM_DIR/ACTIVE.md\"; if [ -f \"$ACTIVE\" ]; then PY=python3; $PY -c \"\" 2>/dev/null || PY=python; ACTIVE_PATH=\"$ACTIVE\" $PY \"$HOME/.claude/hooks/load-active.py\"; else echo '{}'; fi",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "PY=python3; $PY -c \"\" 2>/dev/null || PY=python; $PY \"$HOME/.claude/hooks/line.py\" breakpoint", "timeout": 20 } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "PY=python3; $PY -c \"\" 2>/dev/null || PY=python; $PY \"$HOME/.claude/hooks/line.py\" breakpoint", "timeout": 20 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "PY=python3; $PY -c \"\" 2>/dev/null || PY=python; $PY \"$HOME/.claude/hooks/line.py\" breakpoint", "timeout": 20 } ] }
+    ]
+  }
+}

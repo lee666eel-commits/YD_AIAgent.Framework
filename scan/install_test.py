@@ -5,7 +5,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 CORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'core')
 home = tempfile.mkdtemp(prefix='sbhome_')
 cl = os.path.join(home, '.claude')
-for sub in ('skills', 'hooks', 'ops', 'agents'):
+for sub in ('skills', 'hooks', 'ops', 'agents', 'tools'):
     shutil.copytree(os.path.join(CORE, sub), os.path.join(cl, sub))
 shutil.copytree(os.path.join(CORE, 'memory-template'), os.path.join(cl, 'memory'))
 env = dict(os.environ, HOME=home, USERPROFILE=home, PYTHONUTF8='1')
@@ -136,6 +136,36 @@ assert re.search(r'(?m)^name: fk\r?$', open(fkmd, encoding='utf-8').read()), 'fr
 rc, out = run([py, os.path.join(c2, 'skills', 'fk', 'fk.py'), 'selftest'])
 assert rc == 0 and 'selftest OK' in out, out
 print('10 fk selftest + preset name OK')
+# 11 optional parts: selftests, then the shipped wiring for real (one input that must fire, one that must not)
+opt = json.load(open(os.path.join(CORE, 'settings.optional.json'), encoding='utf-8'))
+assert set(opt) == {'hooks', 'statusLine'} and set(opt['hooks']) == {'PreToolUse', 'UserPromptSubmit', 'Stop'}, opt.keys()
+assert 'worktree-tidy' not in json.dumps(snip) and 'statusLine' not in snip, 'optional parts must stay out of the default wiring'
+for rel in ('hooks/memory-status-guard.py', 'hooks/extract-session-log.py', 'hooks/afk-tidy.py', 'hooks/worktree-tidy.py', 'tools/statusline.py'):
+    rc, out = run([py, os.path.join(cl, *rel.split('/')), 'test'])
+    assert rc == 0 and 'selftest OK' in out, (rel, out)
+print('11 optional parts selftest OK')
+if BASH:
+    cmd = lambda ev, i=0: opt['hooks'][ev][i]['hooks'][0]['command']
+    fire = lambda c, d: run([BASH, '-c', c], json.dumps(d, ensure_ascii=False))
+    edit = lambda text: {'tool_name': 'Edit', 'tool_input': {'file_path': os.path.join(cl, 'memory', 'error-log.md'), 'new_string': text}}
+    for c, yes, no in ((cmd('PreToolUse'), edit('状态：已完成'), edit('待验证')),
+                       (cmd('UserPromptSubmit'), {'prompt': '我先走了'}, {'prompt': '帮我改通告'})):
+        rc, out = fire(c, yes)
+        assert rc == 0 and json.loads(out)['hookSpecificOutput']['additionalContext'], (c, rc, out)
+        rc, out = fire(c, no)
+        assert rc == 0 and out.strip() == '', (c, rc, out)
+    tp2 = os.path.join(home, 'log.jsonl')
+    open(tp2, 'w', encoding='utf-8').write(json.dumps({'type': 'assistant', 'timestamp': '2026-01-02T03:04:05Z', 'message': {'content': [{'type': 'text', 'text': '写好了'}]}}, ensure_ascii=False) + '\n')
+    rc, out = fire(cmd('Stop'), {'session_id': 'log-0003', 'transcript_path': tp2})
+    logs = os.listdir(os.path.join(cl, 'session-logs'))
+    assert rc == 0 and len(logs) == 1 and '写好了' in open(os.path.join(cl, 'session-logs', logs[0]), encoding='utf-8').read(), (rc, out, logs)
+    rc, out = fire(cmd('Stop', 1), {'cwd': home})  # no worktree-tidy.json: must stay inert
+    assert rc == 0 and out.strip() == '' and not os.path.exists(os.path.join(cl, 'hooks', '.worktree-tidy.stamp')), (rc, out)
+    rc, out = fire(opt['statusLine']['command'], {'model': {'display_name': '测试'}})
+    assert rc == 0 and out.strip() == '🤖 测试', (rc, out)
+    print('11b optional wiring runs in bash OK')
+else:
+    print('11b SKIPPED (no bash)')
 shutil.rmtree(home, ignore_errors=True)
 if sys.platform == 'win32' and not BASH:
     sys.exit('NOT OK: 找不到 Git Bash，hook 在 Windows 上不会生效。请先装 Git for Windows。')

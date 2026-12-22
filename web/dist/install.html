@@ -29,6 +29,13 @@
 <li>把 <code>memory/lines/示例线.md</code> 改名成你自己的第一条工作线（<code>aliases</code> 填你会在对话里提到的关键词）。</li>
 <li>新开一个对话，输入 <code>/s09</code>：给助手起名字，给每个工具起你自己的名字。</li>
 </ol>
+<p><strong>升级旧版</strong>（<code>memory/</code> 全程不用动）：</p>
+<ol>
+<li>备份整个 <code>~/.claude/</code>。</li>
+<li>把旧的框架技能移出 <code>~/.claude/skills/</code>：<code>names.json</code> 里每一项现在的名字，就是要移走的那个夹（装过一次的，S10 那个夹叫 <code>fk</code>）。你自己另外装的技能不要动。再把 <code>~/.claude/.names-applied.json</code> 移走。漏了这一步，旧名和新编号会各有一份。</li>
+<li>照上面第 1 步复制新版。把旧 <code>names.json</code> 里你起的名字抄进新的那份；你自己在 <code>ops/TRAPS.md</code> 补过的坑也抄过来。</li>
+<li><strong>先</strong>用新的 <code>CLAUDE.snippet.md</code> 换掉 <code>CLAUDE.md</code> 里旧的那一段，<strong>再</strong>跑 <code>python ~/.claude/tools/rename.py --apply</code>。顺序反了，<code>CLAUDE.md</code> 里会留着编号而不是你起的名字。</li>
+</ol>
 <p><strong>你的系统不同，上面几步的写法也不同：</strong></p>
 <div class="tw"><table>
 <thead>
@@ -72,17 +79,17 @@
 
 ">会用到 PowerShell 的部件</td>
 <td data-label="Windows">都可用</td>
-<td data-label="macOS／Linux">S04、S05、S08 里的 <code>.ps1</code> 脚本<strong>未在 macOS／Linux 上测过</strong>，装 PowerShell 7（<code>pwsh</code>）也不保证；线档系统本体（H01、H02）与其余技能不依赖它</td>
+<td data-label="macOS／Linux">S04、S05、S08 里的 <code>.ps1</code> 脚本<strong>未在 macOS／Linux 上测过</strong>，装 PowerShell 7（<code>pwsh</code>）也不保证；线档系统本体（H01、H02）与其余技能不依赖它（S11 的「出库」例外，只有 Windows 的写法）</td>
 </tr>
 </tbody>
 </table></div>
-<p>已实测：<code>install_test.py</code> 在 Windows、macOS、Linux 三种系统的干净环境上都通过（GitHub 自动测试）。<strong>没有测过</strong>的是：你本人在 macOS／Linux 上日常使用那几个 <code>.ps1</code> 部件。</p>
+<p>每次更新，GitHub 都会自动在 Windows、macOS、Linux 三种系统的干净环境上跑一次 <code>install_test.py</code>，结果看仓库的 Actions 页。<strong>没有测过</strong>的是：你本人在 macOS／Linux 上日常使用那几个 <code>.ps1</code> 部件。</p>
 <p><strong>项目目录名</strong>：Claude Code 按你启动 <code>claude</code> 时所在的目录给对话分夹。S04／S05 默认找「home 目录」对应的那一夹；若你习惯在别的目录启动，请设环境变量 <code>CTB_PROJ_DIR</code>，或给 <code>sessions.ps1</code> 加 <code>-ProjectDir</code>。</p>
 <p><strong>刚开始？先读 <a href="start.html">《从这里开始》</a>。</strong></p>
 <p><strong>网页版</strong>：同一份文档也做成了多页静态站，在 <code>web/dist/</code>（用浏览器打开 <code>index.html</code>，离线可看，手机也适配）。正文只有一份——<code>README.md</code> 与 <code>docs/*.md</code>；改了文档，重新生成即可：<code>pip install markdown</code>，再 <code>python web/build.py --check</code>（同时检查站内链接）。</p>
   </article>
   <nav class="pager" aria-label="翻页"><a class="prev" href="start.html"><small>上一页</small>从这里开始</a><a class="next" href="map.html"><small>下一页</small>地图：我在哪</a></nav>
-  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-22 生成 · 正文随文档仓库同步</span></footer>
   </main>
 </div>
 </body>

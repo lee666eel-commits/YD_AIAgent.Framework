@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>部件与编号 · 元点·AI智能体框架</title>
-<meta name="description" content="每个部件都有一个出厂编号（技能 S、钩子 H、制度文件 O、代理 A、工具 T），写在各自文件的开头。出厂时每个技能的名字就是它的编号（输入 /s01 即可使用）。">
+<meta name="description" content="复制 hooks/、tools/ 之后，这几样已经在你电脑里，但没有接线，不会跑。想要哪一样，就把 settings.optional.json 里对应的那一段，加进 ~/.cla">
 
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -101,9 +101,30 @@
 <tr>
 <td data-label="
 
+编号">S11</td>
+<td data-label="部件"><code>skills/s11</code></td>
+<td data-label="作用">Google Drive：整理乱掉的文件夹；把本机文件夹传上云端、核对过才删本地（要先连上 Drive 连接器）</td>
+</tr>
+<tr>
+<td data-label="
+
 编号">O01–O04</td>
 <td data-label="部件"><code>ops/</code></td>
-<td data-label="作用">派工、验收、判断准则、Windows 常见坑</td>
+<td data-label="作用">派工、验收、判断准则、Windows 常见坑（O04 另有一份附录）</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">O05–O07</td>
+<td data-label="部件"><code>ops/</code></td>
+<td data-label="作用">给助手的信（这套制度会怎么退化）、制度维护协议、三种系统性毛病的修法</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">H03–H06、T02</td>
+<td data-label="部件"><code>hooks/</code> + <code>tools/statusline.py</code></td>
+<td data-label="作用"><strong>可选部件，默认不开</strong>：见下面「可选部件」</td>
 </tr>
 <tr>
 <td data-label="
@@ -137,12 +158,73 @@
 <td data-label="
 
 编号">—</td>
+<td data-label="部件"><code>settings.optional.json</code></td>
+<td data-label="作用">可选部件的接线，要哪一样才抄哪一段</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">—</td>
 <td data-label="部件"><code>../docs/</code>（在 <code>core/</code> 外面）</td>
 <td data-label="作用"><strong>新手路径</strong>：地图、急救卡、加装清单、起手建资料库、元点六篇，以及 8 个「照着走一遍」的样版</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="_2">编号与命名</h2>
+<h2 id="_2">可选部件</h2>
+<p>复制 <code>hooks/</code>、<code>tools/</code> 之后，这几样已经在你电脑里，但没有接线，不会跑。想要哪一样，就把 <code>settings.optional.json</code> 里对应的那一段，<strong>加进</strong> <code>~/.claude/settings.json</code> 同名的清单里（<code>Stop</code> 已经有一项，是在后面再加一项，不要盖掉）；<code>statusLine</code> 是最外层的键，跟 <code>hooks</code> 并排。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>接在哪</th>
+<th>它做什么</th>
+<th>开之前要知道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+编号">H03</td>
+<td data-label="接在哪"><code>PreToolUse</code></td>
+<td data-label="它做什么">助手往记忆档写「已完成」时，提醒它先拿出证据</td>
+<td data-label="开之前要知道">只提醒，不拦截；经 <code>line.py</code> 写的线档它看不到</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">H04</td>
+<td data-label="接在哪"><code>Stop</code></td>
+<td data-label="它做什么">每轮把助手说的话存成一份可读的日志，放 <code>~/.claude/session-logs/</code></td>
+<td data-label="开之前要知道">存的是明文，不会自动清理；别把那个夹放进会公开的仓库</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">H05</td>
+<td data-label="接在哪"><code>UserPromptSubmit</code></td>
+<td data-label="它做什么">你说「我先走了」「晚点回来」，助手做完手上的事就自动整理线档</td>
+<td data-label="开之前要知道">靠关键词，会漏；删除、对外、花钱的事仍然等你回来</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">H06</td>
+<td data-label="接在哪"><code>Stop</code></td>
+<td data-label="它做什么">自动清掉干净、而且内容已经并入 <code>main</code> 的 git worktree；开头说明列出的情况一律保留</td>
+<td data-label="开之前要知道"><strong>会删目录和对应的 <code>worktree-*</code> 分支，不逐次问。</strong>不会合并，也不会推送。要另外写 <code>~/.claude/worktree-tidy.json</code> 点名哪个仓才会动；先读 <code>hooks/worktree-tidy.py</code> 开头</td>
+</tr>
+<tr>
+<td data-label="
+
+编号">T02</td>
+<td data-label="接在哪"><code>statusLine</code></td>
+<td data-label="它做什么">状态行：模型、用量百分比、花钱速度、上下文大小</td>
+<td data-label="开之前要知道">用量百分比只有订阅方案才有</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">编号与命名</h2>
 <p>每个部件都有一个出厂<strong>编号</strong>（技能 S、钩子 H、制度文件 O、代理 A、工具 T），写在各自文件的开头。出厂时每个技能的名字就是它的编号（输入 <code>/s01</code> 即可使用）。</p>
 <ul>
 <li><strong>命名由你定</strong>：每次使用一个还没起名的技能前，助手会问一句要不要起名。不起就继续用编号，下次再问一次。我相信你们会起，起了就不再问。</li>
@@ -151,7 +233,7 @@
 </ul>
   </article>
   <nav class="pager" aria-label="翻页"><a class="prev" href="wiki.html"><small>上一页</small>起手建资料库</a><a class="next" href="how.html"><small>下一页</small>原理与安全</a></nav>
-  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-21 生成 · 正文随文档仓库同步</span></footer>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-22 生成 · 正文随文档仓库同步</span></footer>
   </main>
 </div>
 </body>

@@ -4,7 +4,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 
 给「同一件事会跨好几个对话、几天甚至几周」的人用：Claude 每轮回答后自动记下断点，下次开新对话时自动把「桌面」（各条工作线的灯号与断点）读进来，接着做。
 
-**Windows 优先**：S05、S08、S04 里的 .ps1 脚本只在 Windows PowerShell 上测过；`line.py` 等 Python 部分在 macOS／Linux 上过了自动测试，但没有人在那两种系统上日常用过。
+**Windows 优先**：S05、S08、S04 里的 .ps1 脚本只在 Windows PowerShell 上测过；`line.py` 等 Python 部分在 macOS／Linux 上只有自动测试（结果看仓库的 Actions 页），没有人在那两种系统上日常用过。
 
 ## 里面有什么（下列部件都在 `core/` 里）
 
@@ -20,11 +20,15 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 | S08 | `skills/s08` | 成品一次交两版：可编辑版＋固定 PDF 版 |
 | S09、T01 | `skills/s09` + `tools/rename.py` + `names.json` | **第一次用先跑它**：由你给助手和每个工具起名字，一键改完所有引用，随时可再改、可改回 |
 | S10 | `skills/s10` | 测试反馈 `/fk`：随手记问题，只存在你自己的电脑，自动去除学生个资，送不送由你决定 |
-| O01–O04 | `ops/` | 派工、验收、判断准则、Windows 常见坑 |
+| S11 | `skills/s11` | Google Drive：整理乱掉的文件夹；把本机文件夹传上云端、核对过才删本地（要先连上 Drive 连接器） |
+| O01–O04 | `ops/` | 派工、验收、判断准则、Windows 常见坑（O04 另有一份附录） |
+| O05–O07 | `ops/` | 给助手的信（这套制度会怎么退化）、制度维护协议、三种系统性毛病的修法 |
+| H03–H06、T02 | `hooks/` + `tools/statusline.py` | **可选部件，默认不开**：见下面「可选部件」 |
 | A01 | `agents/verifier.md` | 独立验收员（产出者不自己验收） |
 | — | `memory-template/` | 起始的 `memory/`：一条示例线＋`error-log.md` 模板 |
 | — | `CLAUDE.snippet.md` | 贴进你的 `CLAUDE.md`：告诉助手 `ops/` 何时读、两条铁律、它上面还有哪些改不了的层（元观点）、元点六条、skill 触发词（**没有它 ops/ 不会被读到**） |
 | — | `settings.snippet.json` | 要合并进 `settings.json` 的 hooks 接线 |
+| — | `settings.optional.json` | 可选部件的接线，要哪一样才抄哪一段 |
 | — | `../docs/`（在 `core/` 外面） | **新手路径**：地图、急救卡、加装清单、起手建资料库、元点六篇，以及 8 个「照着走一遍」的样版 |
 
 ## 安装（约 5 分钟）
@@ -38,6 +42,13 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 6. 把 `memory/lines/示例线.md` 改名成你自己的第一条工作线（`aliases` 填你会在对话里提到的关键词）。
 7. 新开一个对话，输入 `/s09`：给助手起名字，给每个工具起你自己的名字。
 
+**升级旧版**（`memory/` 全程不用动）：
+
+1. 备份整个 `~/.claude/`。
+2. 把旧的框架技能移出 `~/.claude/skills/`：`names.json` 里每一项现在的名字，就是要移走的那个夹（装过一次的，S10 那个夹叫 `fk`）。你自己另外装的技能不要动。再把 `~/.claude/.names-applied.json` 移走。漏了这一步，旧名和新编号会各有一份。
+3. 照上面第 1 步复制新版。把旧 `names.json` 里你起的名字抄进新的那份；你自己在 `ops/TRAPS.md` 补过的坑也抄过来。
+4. **先**用新的 `CLAUDE.snippet.md` 换掉 `CLAUDE.md` 里旧的那一段，**再**跑 `python ~/.claude/tools/rename.py --apply`。顺序反了，`CLAUDE.md` 里会留着编号而不是你起的名字。
+
 **你的系统不同，上面几步的写法也不同：**
 
 | | Windows | macOS／Linux |
@@ -46,15 +57,27 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 | 家目录里的 `.claude` | `C:\Users\<你>\.claude\` | `~/.claude/` |
 | Python 命令 | `python`（装 Python 时勾选 Add to PATH）；不行就试 `py` | `python3`（macOS 默认没有 `python`） |
 | 第 5 步自检 | `python scan/install_test.py` | `python3 scan/install_test.py` |
-| 会用到 PowerShell 的部件 | 都可用 | S04、S05、S08 里的 `.ps1` 脚本**未在 macOS／Linux 上测过**，装 PowerShell 7（`pwsh`）也不保证；线档系统本体（H01、H02）与其余技能不依赖它 |
+| 会用到 PowerShell 的部件 | 都可用 | S04、S05、S08 里的 `.ps1` 脚本**未在 macOS／Linux 上测过**，装 PowerShell 7（`pwsh`）也不保证；线档系统本体（H01、H02）与其余技能不依赖它（S11 的「出库」例外，只有 Windows 的写法） |
 
-已实测：`install_test.py` 在 Windows、macOS、Linux 三种系统的干净环境上都通过（GitHub 自动测试）。**没有测过**的是：你本人在 macOS／Linux 上日常使用那几个 `.ps1` 部件。
+每次更新，GitHub 都会自动在 Windows、macOS、Linux 三种系统的干净环境上跑一次 `install_test.py`，结果看仓库的 Actions 页。**没有测过**的是：你本人在 macOS／Linux 上日常使用那几个 `.ps1` 部件。
 
 **项目目录名**：Claude Code 按你启动 `claude` 时所在的目录给对话分夹。S04／S05 默认找「home 目录」对应的那一夹；若你习惯在别的目录启动，请设环境变量 `CTB_PROJ_DIR`，或给 `sessions.ps1` 加 `-ProjectDir`。
 
 **刚开始？先读 `docs/00-从这里开始.md`。**
 
 **网页版**：同一份文档也做成了多页静态站，在 `web/dist/`（用浏览器打开 `index.html`，离线可看，手机也适配）。正文只有一份——`README.md` 与 `docs/*.md`；改了文档，重新生成即可：`pip install markdown`，再 `python web/build.py --check`（同时检查站内链接）。
+
+## 可选部件（默认不开）
+
+复制 `hooks/`、`tools/` 之后，这几样已经在你电脑里，但没有接线，不会跑。想要哪一样，就把 `settings.optional.json` 里对应的那一段，**加进** `~/.claude/settings.json` 同名的清单里（`Stop` 已经有一项，是在后面再加一项，不要盖掉）；`statusLine` 是最外层的键，跟 `hooks` 并排。
+
+| 编号 | 接在哪 | 它做什么 | 开之前要知道 |
+|---|---|---|---|
+| H03 | `PreToolUse` | 助手往记忆档写「已完成」时，提醒它先拿出证据 | 只提醒，不拦截；经 `line.py` 写的线档它看不到 |
+| H04 | `Stop` | 每轮把助手说的话存成一份可读的日志，放 `~/.claude/session-logs/` | 存的是明文，不会自动清理；别把那个夹放进会公开的仓库 |
+| H05 | `UserPromptSubmit` | 你说「我先走了」「晚点回来」，助手做完手上的事就自动整理线档 | 靠关键词，会漏；删除、对外、花钱的事仍然等你回来 |
+| H06 | `Stop` | 自动清掉干净、而且内容已经并入 `main` 的 git worktree；开头说明列出的情况一律保留 | **会删目录和对应的 `worktree-*` 分支，不逐次问。**不会合并，也不会推送。要另外写 `~/.claude/worktree-tidy.json` 点名哪个仓才会动；先读 `hooks/worktree-tidy.py` 开头 |
+| T02 | `statusLine` | 状态行：模型、用量百分比、花钱速度、上下文大小 | 用量百分比只有订阅方案才有 |
 
 ## 编号与命名
 
@@ -71,8 +94,8 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 ## 网络与权限
 
 - 框架本身不联网、不回传任何东西，所有记录都在你自己电脑的 `~/.claude/` 里。
-- 会碰网络的只有你主动触发的：S06（`git clone` 你给的链接）、S07（读你给的网页）、S04（若你配了备份仓，扫完密钥后会 `git push` 到**你自己的**私有备份仓；不想自动推就删掉 `skills/s04/SKILL.md` Step 4 的推送一条）。
-- 删除、覆盖已有内容、对外发布、花钱：助手一律要先问你（两条铁律在 `CLAUDE.snippet.md` 与开场注入里）。
+- 会碰网络的只有你主动触发的：S06（`git clone` 你给的链接）、S07（读你给的网页）、S11（经你连上的 Drive 连接器）、S04（若你配了备份仓，扫完密钥后会 `git push` 到**你自己的**私有备份仓；不想自动推就删掉 `skills/s04/SKILL.md` Step 4 的推送一条）。
+- 删除、覆盖已有内容、对外发布、花钱：助手一律要先问你（两条铁律在 `CLAUDE.snippet.md` 与开场注入里）。唯一的例外是可选部件 H06：你在配置里点名了哪个仓，它就在那个仓里自动清理，不逐次问。
 
 `scan/install_test.py` 随包附上，供你自己验证安装。
 

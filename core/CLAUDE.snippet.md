@@ -4,10 +4,13 @@
 
 | 文件 | 何时读 |
 |---|---|
-| `ops/TRAPS.md` | **任何工具第一次报错，重试之前**；动 Bash 中文路径／PowerShell 脚本／批量删除之前 |
+| `ops/TRAPS.md`、`ops/TRAPS-附录.md` | **任何工具第一次报错，重试之前**（两份一起 Grep）；动 Bash 中文路径／PowerShell 脚本／批量删除之前 |
 | `ops/DISPATCH.md` | 要派 subagent、选模型档位、或任务卡住考虑升降级时 |
 | `ops/RUBRICS.md` | 不确定「算不算完成／该不该问用户／该重试还是换路」时 |
 | `ops/TEMPLATES.md` | 写 subagent 交办 prompt 时 |
+| `ops/MAINTENANCE.md` | 想改 `CLAUDE.md`／hooks／skills／`ops/` 之前（哪些可以自己改、哪些先问）；不知道一条教训该写去哪里时 |
+| `ops/DIAGNOSIS.md` | 同类问题在好几个对话里反复出现，怀疑是系统性毛病时 |
+| `ops/LETTER.md` | 觉得这套制度不合理、想改它时，动手之前先读 |
 
 ## 两条铁律
 
@@ -49,3 +52,4 @@
 | S07 | `/s07`、这个能不能用、值不值得跟进（论文／文章／影片） |
 | S08 | 出两版、双版本、交付、定稿、要发出去 |
 | S10 | `/s10`、提反馈、报问题（出厂预设名为 fk，装完跑 `rename.py --apply` 生效） |
+| S11 | `/s11`、整理云端硬盘、整理 Drive 文件夹、传上云端后删本地 |

@@ -179,7 +179,7 @@ def selftest_once(crlf):
                     b = open(fp, 'rb').read()
                     open(fp, 'wb').write(b.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
     before = digest(root)
-    skills = ['s%02d' % i for i in range(1, 11)]
+    skills = ['s%02d' % i for i in range(1, 12)]
     names = json.load(open(os.path.join(root, 'names.json'), encoding='utf-8'))
     assert list(names['skills']) == skills, 'names.json keys must be the factory numbers'
 
@@ -203,7 +203,7 @@ def selftest_once(crlf):
         assert os.path.isdir(os.path.join(root, 'skills', d)), d
     for d in ('s01', 's02', 's06', 's09', 's10'):
         assert not os.path.exists(os.path.join(root, 'skills', d)), d
-    cur = ['go', 'wrap', 's03', 's04', 's05', 'audit', 's07', 's08', 'name-it', 'fk']
+    cur = ['go', 'wrap', 's03', 's04', 's05', 'audit', 's07', 's08', 'name-it', 'fk', 's11']
     allt = '\n'.join(open(f, encoding='utf-8').read() for f in scope_files(root, cur))
     assert not re.search(r'(?<![\w/.~\-])/(s01|s02|s06|s09|s10)(?![\w\-./])', allt), 'stale slash command'
     assert "CLAIM_SKILL = 'go'" in allt and 'name: go\n' in rd('skills', 'go', 'SKILL.md')

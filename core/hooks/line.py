@@ -4,7 +4,10 @@ ACTIVE.md is a disposable desk generated from them.
 
   line.py desk [out]              regenerate desk (default: memory/ACTIVE.md)
   line.py claim <line>            claim a line for this session; prints marker + line file
-  line.py put <line> <section>    replace a section's body with stdin (e.g. 现况 / 待裁)
+  line.py show <line>             same output without the marker (reads a line, does not claim it)
+  line.py put <line> <section> [--fp X]   replace a section's body with stdin (e.g. 现况 / 待裁);
+                                  empty stdin -> refuse; --fp = that section's fingerprint printed by
+                                  claim; mismatch (another window wrote it since) -> refuse
   line.py tidy <line> <breakpoint> [status]   archive 未整理, set breakpoint/status/updated
   line.py breakpoint              hook mode (Stop/PreCompact/SessionEnd): stdin JSON from Claude Code
 
@@ -16,11 +19,12 @@ their first prompts against each line's name + `aliases` frontmatter; no unique 
 
 Background sessions cannot Edit files in ~/.claude, so every write goes through this script.
 """
-import datetime as dt, glob, json, os, re, sys, tempfile
+import datetime as dt, glob, hashlib, json, os, re, sys, tempfile
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stdin.reconfigure(encoding='utf-8')
+    sys.stderr.reconfigure(encoding='utf-8')
 except Exception:
     pass
 
@@ -79,6 +83,18 @@ def section_span(body, name):
     return m.end(), (m.end() + nxt.start()) if nxt else len(body)
 
 
+def fp(sec):
+    return hashlib.sha1(sec.strip().encode('utf-8')).hexdigest()[:8]
+
+
+def fps(body):
+    """'现况=ab12cd34 待裁=…' for every section except 未整理 (the hook appends there every turn)."""
+    names = [n for n in re.findall(r'^## ([^\n]+)', body, re.M) if not n.startswith(UNSORTED)]
+    short = [re.split(r'[\s（(]', n)[0] for n in names]
+    label = [k if short.count(k) == 1 else n for k, n in zip(short, names)]  # 同名前缀（如三个 10-23）用全标题
+    return ' | '.join(f'{k}={fp(body[slice(*section_span(body, n))])}' for k, n in zip(label, names))
+
+
 def line_files():
     return sorted(p for p in glob.glob(os.path.join(lines_dir(), '*.md'))
                   if not os.path.basename(p).startswith('_'))
@@ -123,7 +139,7 @@ def build_desk():
     pend = read(pend_p).strip() if os.path.exists(pend_p) else ''
     out = '\n'.join([
         '# 桌面（hooks/line.py 由 memory/lines/ 自动生成；本档会被覆写，勿手改）', '',
-        '进一条线＝调用 Skill `s01`（或 `python ~/.claude/hooks/line.py claim <线名>`）；只写自己认领的线档。'
+        '进一条线＝调用 Skill `s01`（或 `python "$HOME/.claude/hooks/line.py" claim <线名>`）；只写自己认领的线档。'
         '系统状态／挂账／铁律 → [[lines/_常驻]]' + (f'｜⚠️ 未认领断点{n_un}条 → [[lines/_未认领]]' if n_un else ''), '',
         '| 灯 | 线 | 更新 | 断点 |', '|---|---|---|---|', *rows, '',
         pend, '',
@@ -144,23 +160,39 @@ def cmd_desk(out=None, quiet=False):
 
 
 # ---------------- claim / put / tidy ----------------
-def cmd_claim(name):
+def cmd_claim(name, mark=True):
     p = resolve(name)
     if not p:
         print('找不到唯一匹配的线。现有：' + '、'.join(os.path.splitext(os.path.basename(x))[0] for x in line_files()))
         raise SystemExit(1)
     line = os.path.splitext(os.path.basename(p))[0]
-    print(f'[[claim:{line}]]')
-    print(read(p))
+    if mark:
+        print(f'[[claim:{line}]]')
+    text = read(p)
+    print(text)
+    print('fp: ' + fps(parse(text)[2]))  # pass it to put as --fp <that section's value>
 
 
-def cmd_put(name, section):
+def cmd_put(name, section, expect=None):
     p = resolve(name)
     if not p:
         raise SystemExit(f'no line: {name}')
-    new = sys.stdin.read().strip('\n') + '\n\n'
+    new = sys.stdin.read().lstrip('\ufeff').strip('\n')
+    if not new.strip():  # a failed pipe upstream arrives as empty stdin and used to wipe the section
+        raise SystemExit(f'拒写：没有收到内容，## {section} 保持原样。真要清空，就写一行「（无）」。')
+    if new.isascii() and '?' in new:  # PowerShell 5.1 pipes Chinese to native programs as '?' by default
+        raise SystemExit(f'拒写：内容里只有英文和问号，多半是中文传坏了，## {section} 保持原样。PowerShell 先跑 $OutputEncoding = [Text.UTF8Encoding]::new($false)，再管道进来。'
+                         '本来就是全英文的话，随便加一个中文字就会放行。')
+    new += '\n\n'
     meta, _, body = parse(read(p))
     span = section_span(body, section)
+    if expect is not None and not span:
+        raise SystemExit(f'拒写：找不到 ## {section}，可能被别的窗口改名或删掉了。先重读线档；真要新建这一节，就不带 --fp。')
+    # ponytail: read-check-write is unlocked; hook and put in the same ms can still race. Add a lock file if that ever shows up.
+    if expect is not None and fp(body[span[0]:span[1]]) != expect:
+        print(body[span[0]:span[1]].strip())
+        raise SystemExit(f'拒写：## {section} 在你读过之后被改过（指纹 {expect} → {fp(body[span[0]:span[1]])}）。'
+                         '上面是现在的内容，合并后用新指纹重 put。')
     if span:
         body = body[:span[0]] + new + body[span[1]:]
     else:  # new section goes before 未整理
@@ -169,7 +201,14 @@ def cmd_put(name, section):
         body = body[:at] + f'## {section}\n{new}' + body[at:]
     meta['updated'] = dt.date.today().isoformat()
     write(p, render(meta, body))
-    print(f'put {os.path.basename(p)} ## {section}')
+    print(f'put {os.path.basename(p)} ## {section}  fp={fp(new)}')
+
+
+def put_args(rest):
+    """[] or ['--fp', X]; anything else (--fp=X, a missing value) is refused, never silently ignored."""
+    if rest and (len(rest) != 2 or rest[0] != '--fp'):
+        raise SystemExit('拒写：看不懂的参数 ' + ' '.join(rest) + '。写法是 put <线> <节> [--fp <指纹>]，中间用空格。')
+    return rest[1] if rest else None
 
 
 def cmd_tidy(name, breakpoint, status=None):
@@ -430,6 +469,39 @@ def cmd_test():
     cmd_put('示例', '现况')
     t = read(os.path.join(L, '示例线.md'))
     assert '新现况' in t and '\n旧\n' not in t, t
+    # 6 fingerprint: right fp writes; stale fp refused, file byte-identical; claim-side fps match
+    good = fp('新现况')
+    sys.stdin = __import__('io').StringIO('别的窗口写的\n')
+    cmd_put('示例', '现况', good)
+    before = read(os.path.join(L, '示例线.md'))
+    sys.stdin = __import__('io').StringIO('拿旧指纹盖\n')
+    try:
+        cmd_put('示例', '现况', good); raise AssertionError('stale fp accepted')
+    except SystemExit as e:
+        assert '拒写' in str(e)
+    assert read(os.path.join(L, '示例线.md')) == before
+    assert fps(parse(before)[2]) == f'现况={fp("别的窗口写的")}', fps(parse(before)[2])
+    # 7 empty stdin (blank, or only a BOM) or Chinese mangled to '?' is refused and the file stays byte-identical
+    before = read(os.path.join(L, '示例线.md'))
+    for blank in ('', ' \n\n', '\ufeff\n', '- ??????\n', '- ? a.py ? b.py\n'):
+        sys.stdin = __import__('io').StringIO(blank)
+        try:
+            cmd_put('示例', '现况')
+        except SystemExit as e:
+            assert '拒写' in str(e)
+        else:
+            raise AssertionError(f'bad stdin accepted: {blank!r}')
+        assert read(os.path.join(L, '示例线.md')) == before
+    # 8 --fp on a section that is gone, --fp=X and a missing value are refused too
+    sys.stdin = __import__('io').StringIO('新内容\n')
+    for bad in (lambda: cmd_put('示例', '没有这一节', 'deadbeef'), lambda: put_args(['--fp=deadbeef']), lambda: put_args(['--fp'])):
+        try:
+            bad()
+        except SystemExit as e:
+            assert '拒写' in str(e)
+        else:
+            raise AssertionError('bad --fp accepted')
+    assert read(os.path.join(L, '示例线.md')) == before and put_args([]) is None and put_args(['--fp', 'x']) == 'x'
     print('line.py self-check OK', root)
 
 
@@ -448,7 +520,8 @@ def main(argv):
         return
     {'desk': lambda: cmd_desk(argv[2] if len(argv) > 2 else None),
      'claim': lambda: cmd_claim(argv[2]),
-     'put': lambda: cmd_put(argv[2], argv[3]),
+     'show': lambda: cmd_claim(argv[2], mark=False),
+     'put': lambda: cmd_put(argv[2], argv[3], put_args(argv[4:])),
      'tidy': lambda: cmd_tidy(argv[2], argv[3], argv[4] if len(argv) > 4 else None),
      'test': cmd_test}.get(cmd, lambda: print(__doc__))()
 

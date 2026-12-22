@@ -88,4 +88,4 @@
 - **`line.py desk` 写 `ACTIVE.md` 偶发 `PermissionError [WinError 5]`** → 并发 hook 或文件被占用；下一轮 hook 自动重生，无需处理。
 - **Git Bash 没有 `jq`** → 解析 JSON 用 python。前台 `sleep` 被禁 → 用 Monitor 或 run_in_background。
 - **heredoc 里的 Python 字串含 `\U`／`\u`**（如 Windows 路径）报 `unicodeescape` → 用 `r'''…'''` 原始字串。
-- **`line.py put` 遇到空的 stdin 会把整节换成空白**；`_未认领`、`_等点名` 这类下划线档它不收（报 `no line`）→ 先把内容写成 utf-8 档，确认非空再管道进去；下划线档直接改文件。
+- **`line.py put` 报「拒写」** → 看它写的原因：没有收到内容＝上游管道断了，先把内容写成 utf-8 档、确认非空再管道；中文变成问号＝PowerShell 5.1 没设 `$OutputEncoding`；指纹不符或找不到那一节＝别的窗口改过，重读合并后再 put；参数看不懂＝照它印的写法改。`_未认领`、`_等点名` 这类下划线档它不收（报 `no line`）→ 直接改文件。

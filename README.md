@@ -4,7 +4,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 
 给「同一件事会跨好几个对话、几天甚至几周」的人用：Claude 每轮回答后自动记下断点，下次开新对话时自动把「桌面」（各条工作线的灯号与断点）读进来，接着做。
 
-**Windows 优先**：S05、S08、S04 里的 .ps1 脚本只在 Windows PowerShell 上测过；`line.py` 等 Python 部分在 macOS／Linux 上只有自动测试（结果看仓库的 Actions 页），没有人在那两种系统上日常用过。
+**Windows 优先**：S05、S08、S04 里的 .ps1 脚本只在 Windows PowerShell 上测过；S12 的「一键填入」只有 Windows 的写法；`line.py` 等 Python 部分在 macOS／Linux 上只有自动测试（结果看仓库的 Actions 页），没有人在那两种系统上日常用过。
 
 ## 里面有什么（下列部件都在 `core/` 里）
 
@@ -21,6 +21,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 | S09、T01 | `skills/s09` + `tools/rename.py` + `names.json` | **第一次用先跑它**：由你给助手和每个工具起名字，一键改完所有引用，随时可再改、可改回 |
 | S10 | `skills/s10` | 测试反馈 `/fk`：随手记问题，只存在你自己的电脑，自动去除学生个资，送不送由你决定 |
 | S11 | `skills/s11` | Google Drive：整理乱掉的文件夹；把本机文件夹传上云端、核对过才删本地（要先连上 Drive 连接器） |
+| S12 | `skills/s12` | 对谈：先用语音把想法聊清楚、还不动手。备好底稿，填进 Claude 桌面版的新对话，谈完收回原文、记进工作线（「一键填入」只在 Windows＋Claude 桌面版用过） |
 | O01–O04 | `ops/` | 派工、验收、判断准则、Windows 常见坑（O04 另有一份附录） |
 | O05–O07 | `ops/` | 给助手的信（这套制度会怎么退化）、制度维护协议、三种系统性毛病的修法 |
 | H03–H06、T02 | `hooks/` + `tools/statusline.py` | **可选部件，默认不开**：见下面「可选部件」 |
@@ -33,12 +34,18 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 
 ## 安装（约 5 分钟）
 
+**先下载**：打开 <https://github.com/lee666eel-commits/YD_AIAgent.Framework>，按绿色的 **Code** 按钮 → **Download ZIP**，把下载的 ZIP 解压缩（Windows：在文件上按右键 →「全部解压缩」）。会用 git 的，也可以 `git clone https://github.com/lee666eel-commits/YD_AIAgent.Framework.git`。
+
+- 第 1–4 步要用的文件夹和文件，都在解压出来的 `core/` 里。
+- 第 5 步的自检，要在解压出来的那一层跑（打开就看得到 `core`、`docs`、`scan` 的那一层）。Windows 的开法：打开那个文件夹，在上方的地址栏打 `powershell`，按 Enter，跳出来的窗口就在那一层。
+- 电脑里要先有 Claude Code 和 Python 3；Windows 还要 Git for Windows，没有它 hook 不会跑。
+
 1. 把 `hooks/` `skills/` `ops/` `agents/` `tools/` 与 `names.json` 复制进 `~/.claude/`（Windows：`C:\Users\<你>\.claude\`），已有同名的先备份。
 2. 把 `memory-template/` 复制成 `~/.claude/memory/`（已有 `memory/` 就只拷 `lines/` 与 `error-log.md`）。
 3. 把 `settings.snippet.json` 里的 `hooks` 合并进 `~/.claude/settings.json`（只合并 `hooks`，别覆盖你原有的）。hook 命令会自动探测 `python3`／`python`，不必改。
 4. 把 `CLAUDE.snippet.md` 的内容贴进 `~/.claude/CLAUDE.md`。
 5. 跑 `python scan/install_test.py`：它会在临时目录里把整套装一遍并实测各入口，看到 `ALL OK` 才算装得动。
-   再跑一次 `python ~/.claude/tools/rename.py --apply`：让 S10 的出厂预设名 `fk` 生效（之后输入 `/fk` 就是反馈）。
+   再跑一次 `python "$HOME/.claude/tools/rename.py" --apply`：让 S10 的出厂预设名 `fk` 生效（之后输入 `/fk` 就是反馈）。
 6. 把 `memory/lines/示例线.md` 改名成你自己的第一条工作线（`aliases` 填你会在对话里提到的关键词）。
 7. 新开一个对话，输入 `/s09`：给助手起名字，给每个工具起你自己的名字。
 
@@ -46,8 +53,8 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 
 1. 备份整个 `~/.claude/`。
 2. 把旧的框架技能移出 `~/.claude/skills/`：`names.json` 里每一项现在的名字，就是要移走的那个夹（装过一次的，S10 那个夹叫 `fk`）。你自己另外装的技能不要动。再把 `~/.claude/.names-applied.json` 移走。漏了这一步，旧名和新编号会各有一份。
-3. 照上面第 1 步复制新版。把旧 `names.json` 里你起的名字抄进新的那份；你自己在 `ops/TRAPS.md` 补过的坑也抄过来。
-4. **先**用新的 `CLAUDE.snippet.md` 换掉 `CLAUDE.md` 里旧的那一段，**再**跑 `python ~/.claude/tools/rename.py --apply`。顺序反了，`CLAUDE.md` 里会留着编号而不是你起的名字。
+3. 照上面第 1 步复制新版。再从刚才的备份里，把旧 `names.json` 里你起的名字抄进新的那份；你自己在 `ops/TRAPS.md` 补过的坑也从备份抄过来。
+4. **先**用新的 `CLAUDE.snippet.md` 换掉 `CLAUDE.md` 里旧的那一段，**再**跑 `python "$HOME/.claude/tools/rename.py" --apply`。顺序反了，`CLAUDE.md` 里会留着编号而不是你起的名字。
 
 **你的系统不同，上面几步的写法也不同：**
 
@@ -57,7 +64,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 | 家目录里的 `.claude` | `C:\Users\<你>\.claude\` | `~/.claude/` |
 | Python 命令 | `python`（装 Python 时勾选 Add to PATH）；不行就试 `py` | `python3`（macOS 默认没有 `python`） |
 | 第 5 步自检 | `python scan/install_test.py` | `python3 scan/install_test.py` |
-| 会用到 PowerShell 的部件 | 都可用 | S04、S05、S08 里的 `.ps1` 脚本**未在 macOS／Linux 上测过**，装 PowerShell 7（`pwsh`）也不保证；线档系统本体（H01、H02）与其余技能不依赖它（S11 的「出库」例外，只有 Windows 的写法） |
+| 会用到 PowerShell 的部件 | 都可用 | S04、S05、S08 里的 `.ps1` 脚本**未在 macOS／Linux 上测过**，装 PowerShell 7（`pwsh`）也不保证；线档系统本体（H01、H02）与其余技能不依赖它（例外：S11 的「出库」、S12 的「一键填入」，只有 Windows 的写法） |
 
 每次更新，GitHub 都会自动在 Windows、macOS、Linux 三种系统的干净环境上跑一次 `install_test.py`，结果看仓库的 Actions 页。**没有测过**的是：你本人在 macOS／Linux 上日常使用那几个 `.ps1` 部件。
 
@@ -65,7 +72,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 
 **刚开始？先读 `docs/00-从这里开始.md`。**
 
-**网页版**：同一份文档也做成了多页静态站，在 `web/dist/`（用浏览器打开 `index.html`，离线可看，手机也适配）。正文只有一份——`README.md` 与 `docs/*.md`；改了文档，重新生成即可：`pip install markdown`，再 `python web/build.py --check`（同时检查站内链接）。
+**网页版**：<https://lee666eel-commits.github.io/YD_AIAgent.Framework/>，手机也能看。同一份网页也在 `web/dist/`（用浏览器打开 `index.html`，离线可看）。正文只有一份——`README.md` 与 `docs/*.md`；改了文档，重新生成即可：`pip install markdown`，再 `python web/build.py --check`（同时检查站内链接）。
 
 ## 可选部件（默认不开）
 
@@ -94,7 +101,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 ## 网络与权限
 
 - 框架本身不联网、不回传任何东西，所有记录都在你自己电脑的 `~/.claude/` 里。
-- 会碰网络的只有你主动触发的：S06（`git clone` 你给的链接）、S07（读你给的网页）、S11（经你连上的 Drive 连接器）、S04（若你配了备份仓，扫完密钥后会 `git push` 到**你自己的**私有备份仓；不想自动推就删掉 `skills/s04/SKILL.md` Step 4 的推送一条）。
+- 会碰网络的只有你主动触发的：S06（`git clone` 你给的链接）、S07（读你给的网页）、S11（经你连上的 Drive 连接器）、S12（把底稿填进 Claude 桌面版的对话框，你按了送出就会成为 Claude 的对话）、S04（若你配了备份仓，扫完密钥后会 `git push` 到**你自己的**私有备份仓；不想自动推就删掉 `skills/s04/SKILL.md` Step 4 的推送一条）。
 - 删除、覆盖已有内容、对外发布、花钱：助手一律要先问你（两条铁律在 `CLAUDE.snippet.md` 与开场注入里）。唯一的例外是可选部件 H06：你在配置里点名了哪个仓，它就在那个仓里自动清理，不逐次问。
 
 `scan/install_test.py` 随包附上，供你自己验证安装。

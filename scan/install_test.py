@@ -32,7 +32,21 @@ rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'desk'])
 assert rc == 0 and 'lines' in out, out
 rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'claim', 'demo'])
 assert rc == 0 and out.startswith('[[claim:示例线]]'), out
-print('1 desk/claim OK')
+rc, shown = run([py, os.path.join(cl, 'hooks', 'line.py'), 'show', 'demo'])
+assert rc == 0 and '[[claim:' not in shown and shown.splitlines()[-1] == out.splitlines()[-1], shown
+print('1 desk/claim/show OK')
+
+# 1b put through a real pipe: right fingerprint writes; empty stdin and a stale fingerprint are refused, file untouched
+demo = os.path.join(cl, 'memory', 'lines', '示例线.md')
+put = lambda body, *a: run([py, os.path.join(cl, 'hooks', 'line.py'), 'put', 'demo', '待裁', *a], body)
+old_fp = re.search(r'待裁=(\w{8})', out.splitlines()[-1]).group(1)
+rc, out = put('- 新的待裁\n', '--fp', old_fp)
+kept = open(demo, encoding='utf-8').read()
+assert rc == 0 and '- 新的待裁' in kept, out
+for body, a in (('', ()), ('- 拿旧指纹盖\n', ('--fp', old_fp))):
+    rc, out = put(body, *a)
+    assert rc != 0 and '拒写' in out and open(demo, encoding='utf-8').read() == kept, (body, rc, out)
+print('1b put refuses empty/stale OK')
 
 # 2 load-active emits valid SessionStart JSON containing the desk
 rc, out = run([py, os.path.join(cl, 'hooks', 'load-active.py')])
@@ -136,6 +150,10 @@ assert re.search(r'(?m)^name: fk\r?$', open(fkmd, encoding='utf-8').read()), 'fr
 rc, out = run([py, os.path.join(c2, 'skills', 'fk', 'fk.py'), 'selftest'])
 assert rc == 0 and 'selftest OK' in out, out
 print('10 fk selftest + preset name OK')
+# 10b S12 talk: selftest only (never opens a window)
+rc, out = run([py, os.path.join(cl, 'skills', 's12', 'talk.py'), '--test'])
+assert rc == 0 and 'selftest OK' in out, out
+print('10b talk selftest OK')
 # 11 optional parts: selftests, then the shipped wiring for real (one input that must fire, one that must not)
 opt = json.load(open(os.path.join(CORE, 'settings.optional.json'), encoding='utf-8'))
 assert set(opt) == {'hooks', 'statusLine'} and set(opt['hooks']) == {'PreToolUse', 'UserPromptSubmit', 'Stop'}, opt.keys()

@@ -15,7 +15,7 @@ description: 切线／认领工作线：进入某条工作线（你 memory/lines
 ## 做法（1 轮）
 
 ```bash
-python ~/.claude/hooks/line.py claim "<线名或简称>"
+python "$HOME/.claude/hooks/line.py" claim "<线名或简称>"
 ```
 
 - 输出第一行是 `[[claim:线名]]`（认领标记，hook 靠它认线，别删），后面是线档全文。

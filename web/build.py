@@ -66,7 +66,7 @@ PAGES = [
 ] + [("samples/" + k, t, "样版库", read("docs", "样版", SAMPLE_SRC[k] + ".md")) for k, t in SAMPLES]
 
 # 文中的《……》引用 → 链接（href 相对站根，下面按页面深度补前缀）
-XREF = {"《01-地图》": "map.html", "《02-急救卡》": "rescue.html", "《03-加装清单》": "addons.html", "《03》": "addons.html",
+XREF = {"《安装》": "install.html", "《01-地图》": "map.html", "《02-急救卡》": "rescue.html", "《03-加装清单》": "addons.html", "《03》": "addons.html",
         "《04》": "wiki.html", "《04-起手建wiki》": "wiki.html", "《样版/》": "samples/index.html",
         "《样版/E》": "samples/e.html", "《00-从这里开始》": "start.html",
         "《元点/00-元点是什么》": "yuandian/index.html", "《00-元点是什么》": "yuandian/index.html",
@@ -238,6 +238,7 @@ def check():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # 路径里有中文或符号时，Windows 预设编码会印到报错
     build()
     if "--check" in sys.argv:
         sys.exit(1 if check() else 0)

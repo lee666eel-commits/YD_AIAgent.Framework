@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>安装 · 元点·AI智能体框架</title>
-<meta name="description" content="2. 把 memory-template/ 复制成 ~/.claude/memory/（已有 memory/ 就只拷 lines/ 与 error-log.md）。">
+<meta name="description" content="先下载：打开 &lt;https://github.com/lee666eel-commits/YD_AIAgent.Framework&gt;，按绿色的 Code 按钮 → Download">
 
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -19,13 +19,19 @@
   <nav class="side" aria-label="全站目录"><p class="g">起步</p><ul><li><a href="index.html">首页</a></li><li><a href="start.html">从这里开始</a></li><li><a href="install.html" aria-current="page">安装</a></li></ul><p class="g">日常使用</p><ul><li><a href="map.html">地图：我在哪</a></li><li><a href="rescue.html">急救卡</a></li><li><a href="addons.html">加装清单</a></li><li><a href="wiki.html">起手建资料库</a></li></ul><p class="g">了解它</p><ul><li><a href="parts.html">部件与编号</a></li><li><a href="how.html">原理与安全</a></li></ul><p class="g">元点</p><ul><li><a href="yuandian/index.html">元点是什么</a></li><li><a href="yuandian/1.html">一元复始</a></li><li><a href="yuandian/2.html">不黑</a></li><li><a href="yuandian/3.html">不谄</a></li><li><a href="yuandian/4.html">不逾矩</a></li><li><a href="yuandian/5.html">不拔苗</a></li><li><a href="yuandian/6.html">不断更</a></li></ul><p class="g">样版库</p><ul><li><a href="samples/index.html">样版库总览</a></li><li><a href="samples/a.html">A 文风指纹</a></li><li><a href="samples/b.html">B 评语与批改</a></li><li><a href="samples/c.html">C 海报与两版交付</a></li><li><a href="samples/d.html">D 手写字型与老照片</a></li><li><a href="samples/e.html">E 教学影片与字幕</a></li><li><a href="samples/f.html">F 题库与课文测验</a></li><li><a href="samples/g.html">G 真题分析与讲评</a></li><li><a href="samples/h.html">H 互动课件与小工具</a></li></ul></nav>
   <main id="main"><article class="doc">
 <h1 id="_1">安装</h1>
+<p><strong>先下载</strong>：打开 <a href="https://github.com/lee666eel-commits/YD_AIAgent.Framework">https://github.com/lee666eel-commits/YD_AIAgent.Framework</a>，按绿色的 <strong>Code</strong> 按钮 → <strong>Download ZIP</strong>，把下载的 ZIP 解压缩（Windows：在文件上按右键 →「全部解压缩」）。会用 git 的，也可以 <code>git clone https://github.com/lee666eel-commits/YD_AIAgent.Framework.git</code>。</p>
+<ul>
+<li>第 1–4 步要用的文件夹和文件，都在解压出来的 <code>core/</code> 里。</li>
+<li>第 5 步的自检，要在解压出来的那一层跑（打开就看得到 <code>core</code>、<code>docs</code>、<code>scan</code> 的那一层）。Windows 的开法：打开那个文件夹，在上方的地址栏打 <code>powershell</code>，按 Enter，跳出来的窗口就在那一层。</li>
+<li>电脑里要先有 Claude Code 和 Python 3；Windows 还要 Git for Windows，没有它 hook 不会跑。</li>
+</ul>
 <ol>
 <li>把 <code>hooks/</code> <code>skills/</code> <code>ops/</code> <code>agents/</code> <code>tools/</code> 与 <code>names.json</code> 复制进 <code>~/.claude/</code>（Windows：<code>C:\Users\&lt;你&gt;\.claude\</code>），已有同名的先备份。</li>
 <li>把 <code>memory-template/</code> 复制成 <code>~/.claude/memory/</code>（已有 <code>memory/</code> 就只拷 <code>lines/</code> 与 <code>error-log.md</code>）。</li>
 <li>把 <code>settings.snippet.json</code> 里的 <code>hooks</code> 合并进 <code>~/.claude/settings.json</code>（只合并 <code>hooks</code>，别覆盖你原有的）。hook 命令会自动探测 <code>python3</code>／<code>python</code>，不必改。</li>
 <li>把 <code>CLAUDE.snippet.md</code> 的内容贴进 <code>~/.claude/CLAUDE.md</code>。</li>
 <li>跑 <code>python scan/install_test.py</code>：它会在临时目录里把整套装一遍并实测各入口，看到 <code>ALL OK</code> 才算装得动。
-   再跑一次 <code>python ~/.claude/tools/rename.py --apply</code>：让 S10 的出厂预设名 <code>fk</code> 生效（之后输入 <code>/fk</code> 就是反馈）。</li>
+   再跑一次 <code>python "$HOME/.claude/tools/rename.py" --apply</code>：让 S10 的出厂预设名 <code>fk</code> 生效（之后输入 <code>/fk</code> 就是反馈）。</li>
 <li>把 <code>memory/lines/示例线.md</code> 改名成你自己的第一条工作线（<code>aliases</code> 填你会在对话里提到的关键词）。</li>
 <li>新开一个对话，输入 <code>/s09</code>：给助手起名字，给每个工具起你自己的名字。</li>
 </ol>
@@ -33,8 +39,8 @@
 <ol>
 <li>备份整个 <code>~/.claude/</code>。</li>
 <li>把旧的框架技能移出 <code>~/.claude/skills/</code>：<code>names.json</code> 里每一项现在的名字，就是要移走的那个夹（装过一次的，S10 那个夹叫 <code>fk</code>）。你自己另外装的技能不要动。再把 <code>~/.claude/.names-applied.json</code> 移走。漏了这一步，旧名和新编号会各有一份。</li>
-<li>照上面第 1 步复制新版。把旧 <code>names.json</code> 里你起的名字抄进新的那份；你自己在 <code>ops/TRAPS.md</code> 补过的坑也抄过来。</li>
-<li><strong>先</strong>用新的 <code>CLAUDE.snippet.md</code> 换掉 <code>CLAUDE.md</code> 里旧的那一段，<strong>再</strong>跑 <code>python ~/.claude/tools/rename.py --apply</code>。顺序反了，<code>CLAUDE.md</code> 里会留着编号而不是你起的名字。</li>
+<li>照上面第 1 步复制新版。再从刚才的备份里，把旧 <code>names.json</code> 里你起的名字抄进新的那份；你自己在 <code>ops/TRAPS.md</code> 补过的坑也从备份抄过来。</li>
+<li><strong>先</strong>用新的 <code>CLAUDE.snippet.md</code> 换掉 <code>CLAUDE.md</code> 里旧的那一段，<strong>再</strong>跑 <code>python "$HOME/.claude/tools/rename.py" --apply</code>。顺序反了，<code>CLAUDE.md</code> 里会留着编号而不是你起的名字。</li>
 </ol>
 <p><strong>你的系统不同，上面几步的写法也不同：</strong></p>
 <div class="tw"><table>
@@ -79,17 +85,17 @@
 
 ">会用到 PowerShell 的部件</td>
 <td data-label="Windows">都可用</td>
-<td data-label="macOS／Linux">S04、S05、S08 里的 <code>.ps1</code> 脚本<strong>未在 macOS／Linux 上测过</strong>，装 PowerShell 7（<code>pwsh</code>）也不保证；线档系统本体（H01、H02）与其余技能不依赖它（S11 的「出库」例外，只有 Windows 的写法）</td>
+<td data-label="macOS／Linux">S04、S05、S08 里的 <code>.ps1</code> 脚本<strong>未在 macOS／Linux 上测过</strong>，装 PowerShell 7（<code>pwsh</code>）也不保证；线档系统本体（H01、H02）与其余技能不依赖它（例外：S11 的「出库」、S12 的「一键填入」，只有 Windows 的写法）</td>
 </tr>
 </tbody>
 </table></div>
 <p>每次更新，GitHub 都会自动在 Windows、macOS、Linux 三种系统的干净环境上跑一次 <code>install_test.py</code>，结果看仓库的 Actions 页。<strong>没有测过</strong>的是：你本人在 macOS／Linux 上日常使用那几个 <code>.ps1</code> 部件。</p>
 <p><strong>项目目录名</strong>：Claude Code 按你启动 <code>claude</code> 时所在的目录给对话分夹。S04／S05 默认找「home 目录」对应的那一夹；若你习惯在别的目录启动，请设环境变量 <code>CTB_PROJ_DIR</code>，或给 <code>sessions.ps1</code> 加 <code>-ProjectDir</code>。</p>
 <p><strong>刚开始？先读 <a href="start.html">《从这里开始》</a>。</strong></p>
-<p><strong>网页版</strong>：同一份文档也做成了多页静态站，在 <code>web/dist/</code>（用浏览器打开 <code>index.html</code>，离线可看，手机也适配）。正文只有一份——<code>README.md</code> 与 <code>docs/*.md</code>；改了文档，重新生成即可：<code>pip install markdown</code>，再 <code>python web/build.py --check</code>（同时检查站内链接）。</p>
+<p><strong>网页版</strong>：<a href="https://lee666eel-commits.github.io/YD_AIAgent.Framework/">https://lee666eel-commits.github.io/YD_AIAgent.Framework/</a>，手机也能看。同一份网页也在 <code>web/dist/</code>（用浏览器打开 <code>index.html</code>，离线可看）。正文只有一份——<code>README.md</code> 与 <code>docs/*.md</code>；改了文档，重新生成即可：<code>pip install markdown</code>，再 <code>python web/build.py --check</code>（同时检查站内链接）。</p>
   </article>
   <nav class="pager" aria-label="翻页"><a class="prev" href="start.html"><small>上一页</small>从这里开始</a><a class="next" href="map.html"><small>下一页</small>地图：我在哪</a></nav>
-  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-22 生成 · 正文随文档仓库同步</span></footer>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-23 生成 · 正文随文档仓库同步</span></footer>
   </main>
 </div>
 </body>

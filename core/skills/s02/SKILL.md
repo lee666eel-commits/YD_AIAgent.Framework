@@ -15,16 +15,16 @@ description: 整理本窗口认领的工作线档：把「未整理」区与本�
 ## 做法（≤ 3 轮）
 
 1. 认的是哪条线：本窗口跑过 `/s01` 就是那条；没跑过 → 按本窗内容自判后先 `line.py claim <线>`，横跨多线判不准才问用户。
-2. 现读线档全文（Read `~/.claude/memory/lines/<线>.md`，别凭本窗记忆——别的窗口可能刚改过）。`put` 会**整节替换**，所以新内容＝旧条目仍有效者＋「未整理」里值得留的＋本次结论；节名写前缀即可（`现况` 匹配 `## 现况（…）`），⛔别 put `未整理`（会冲掉 hook 断点）：
+2. 现读线档全文：`python "$HOME/.claude/hooks/line.py" claim "<线>"`（别凭本窗记忆——别的窗口可能刚改过）。末行 `fp: 现况=… | 待裁=…` 是各节的指纹，put 时用 `--fp` 带上该节的值；put 回报「拒写」＝你读过之后别的窗口改了这一节，它会印出现在的内容，把那份并进你的新内容，再用新指纹重 put（新建的节不用带）。`put` 会**整节替换**，所以新内容＝旧条目仍有效者＋「未整理」里值得留的＋本次结论；节名写前缀即可（`现况` 匹配 `## 现况（…）`），⛔别 put `未整理`（会冲掉 hook 断点）：
    ```bash
-   python ~/.claude/hooks/line.py put "<线>" 现况 <<'EOF'
+   python "$HOME/.claude/hooks/line.py" put "<线>" 现况 --fp <现况的指纹> <<'EOF'
    - …（保留仍有效的旧条目，删掉已结案的，写进本次结论；数字一律实测）
    EOF
-   python ~/.claude/hooks/line.py put "<线>" 待裁 <<'EOF'
+   python "$HOME/.claude/hooks/line.py" put "<线>" 待裁 --fp <待裁的指纹> <<'EOF'
    - …（每件附「我的建议是X」）
    EOF
    ```
-3. 收尾：`python ~/.claude/hooks/line.py tidy "<线>" "<一句断点>" [灯号🟢🟡🔴]`
+3. 收尾：`python "$HOME/.claude/hooks/line.py" tidy "<线>" "<一句断点>" [灯号🟢🟡🔴]`
    ——把「未整理」移进 `memory/archive/lines/`，更新 frontmatter，重生桌面。
 4. 回一行：`/s02 已整理 [线]｜断点：…`
 

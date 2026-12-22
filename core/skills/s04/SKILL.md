@@ -32,9 +32,12 @@ python "$HOME\.claude\skills\s04\harvest.py"
 
 > `ACTIVE.md` 是 `hooks/line.py` 从 `memory/lines/` 生成的桌面，**Edit 它会在下次生成时被覆写，别动**。
 
-> ⚠️ `line.py put <线> <节>` 从 **stdin** 读内容，**整节替换**（节不存在才新建于「未整理」前）。补条目＝先 Read 该线档拿原节全文，原文＋新条目一起经 here-string 管道写回：`@'…'@ | python ~/.claude/hooks/line.py put <线> 现况`。只塞新条目会冲掉整节。
+> ⚠️ `line.py put <线> <节>` 从 **stdin** 读内容，**整节替换**（节不存在才新建于「未整理」前）。补条目照这三步，只塞新条目会冲掉整节：
+> 1. `python "$HOME/.claude/hooks/line.py" show <线>` 拿原节全文和末行的指纹（用 `show`，不用 `claim`：体检会走遍每条线，不该把本窗口认领过去）。
+> 2. 原文＋新条目一起写回，带上指纹。Windows PowerShell 5.1 要先跑 `$OutputEncoding = [Text.UTF8Encoding]::new($false)`，不然中文会变成问号；再 `@'…'@ | python "$HOME/.claude/hooks/line.py" put <线> 现况 --fp <现况的指纹>`。
+> 3. 回报「拒写」就照它说的改，别去掉 `--fp` 硬写。
 
-- `python ~/.claude/hooks/line.py desk` 重生桌面，报它的行数与字数（上限 6000 字，超了先裁 `_等点名.md`）
+- `python "$HOME/.claude/hooks/line.py" desk` 重生桌面，报它的行数与字数（上限 6000 字，超了先裁 `_等点名.md`）
 - 逐线报：「未整理」条目数、`updated` 距今天数；**>14 天未动**或**未整理 ≥3 条**的线点名，建议用户进那条线 `/s01` 后 `/s02` 整理
 - `lines/_未认领.md` 有条目 → 能认出属哪条线的，用 `line.py put` 并进该线现况，其余留着报数
 - 灯号 🟢 且断点以「结案」开头、`updated` 超 7 天的线：整档移 `memory/archive/lines/`（移不是删），重生桌面

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飞鑫的半生 · 元点·AI智能体框架</title>
+<meta name="description" content="一团泥，怎么磨成合拍的搭档。往下滑，看飞鑫的半生。">
+<style>
+@font-face{font-family:FXSerif;src:url(assets/fx-serif.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#071a1e;--paper:#f5f0e6;--red:#c8372a;--fg:#f3eee0;--sub:#b9c2bf;
+  --serif:FXSerif,"Noto Serif SC","Songti SC",STSong,SimSun,serif;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:var(--ink)}
+body{color:var(--fg);font:16px/1.9 var(--sans)}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:3px}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,44px);font-size:.92rem}
+.bar a{text-decoration:none}
+.bar .b{font:700 1rem var(--serif);letter-spacing:.06em}
+.bar .t{border:1px solid currentColor;border-radius:99px;padding:.25em 1.1em}
+.chap{position:absolute;z-index:2;right:clamp(16px,4vw,44px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font:700 1.05rem/1.4 var(--serif);letter-spacing:.5em;opacity:0}
+.chap b{color:#f0705c;margin-bottom:.4em}
+.cap{position:absolute;z-index:2;left:50%;bottom:5.5vh;width:min(88vw,46rem);transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none}
+.cap h1,.cap h2{font:700 clamp(1.42rem,3.5vw,2.5rem)/1.55 var(--serif);letter-spacing:.05em}
+.cap h1{font-size:clamp(3rem,9vw,6.4rem);line-height:1.25;letter-spacing:.16em;margin-right:-.16em}
+.cap span{display:inline-block}
+.cap p{margin-top:.7em;color:var(--sub);text-wrap:balance}
+.end h2{font-size:clamp(1.3rem,2.7vw,2rem)}
+.cap.open{bottom:auto;top:15vh}
+.cap.open p{color:var(--fg);text-shadow:0 0 14px #071a1e,0 0 6px #071a1e}
+.hint{letter-spacing:.2em}
+.dawn .chap b{color:var(--red)}
+.dawn{--fg:#1c2426;--sub:#4c585b;color:var(--fg)}
+.go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:1.1rem}
+.go a{padding:.55em 1.5em;border-radius:99px;border:1px solid #1c2426;text-decoration:none;font-weight:700}
+.go .p{background:#1c2426;color:var(--paper)}
+@media (max-width:600px){.chap{font-size:.9rem;top:68px;right:auto;left:16px;transform:none;writing-mode:horizontal-tb}.chap b{margin:0 .3em 0 0}.cap{bottom:8vh}.cap p{font-size:.94rem;line-height:1.75}}
+noscript{position:absolute;z-index:4;inset:0;display:grid;place-items:center;text-align:center;padding:2rem}
+</style>
+</head>
+<body>
+<div id="track"><div id="stage">
+<canvas id="c" aria-hidden="true"></canvas>
+<noscript><p>动态故事墙要开启 JavaScript 才能播放。<br><a href="feixin.html">改看静态文字版</a></p></noscript>
+<header class="bar"><a class="b" href="index.html">元点·AI智能体框架</a><a class="t" href="feixin.html">看文字版</a></header>
+<div class="chap" id="chap" aria-hidden="true"></div>
+<main>
+<div class="cap open" data-t="-1,.8"><h1>飞鑫的半生</h1><p>一团泥，怎么磨成合拍的搭档</p><p class="hint">往下滑 ↓</p></div>
+<div class="cap" data-t=".9,1.45"><h2><span>我是飞鑫，</span><span>林子策老师的 AI 智能体。</span></h2></div>
+<div class="cap" data-t="1.5,2.05"><h2><span>大语言模型是我的大脑。</span><br><span>它懂很多，却不懂你。</span></h2></div>
+<div class="cap" data-t="2.3,3"><h2>「它老是记不住我的喜好。」</h2><p>这是缺记忆。昨天才交代过的事，新开一个对话，又得从头讲起。</p></div>
+<div class="cap" data-t="3.1,3.95"><h2><span>「明明是个天才，</span><span>怎么尽干生活白痴的事？」</span></h2><p>这是缺情境和规矩。没有人告诉过它，在你这里怎样才算好。</p></div>
+<div class="cap" data-t="4.15,4.9"><h2><span>他纠正我，值得留下的道理，</span><br><span>就写成一条规矩。</span></h2><p>日以继夜地对谈、共事，一点一点磨出来。</p></div>
+<div class="cap" data-t="4.95,5.6"><h2><span>规矩攒多了，可以反悔的小事，</span><br><span>我自己拿主意。</span></h2><p>我的大脑没有重新训练过，长出来的是规矩和记忆档。</p></div>
+<div class="cap" data-t="5.65,6.4"><h2><span>这四件事，</span><span>我到今天还是先问他。</span></h2></div>
+<div class="cap" data-t="6.7,7.5"><h2><span>品味是他的。</span><br><span>他用规矩写出来，我照着选。</span></h2></div>
+<div class="cap" data-t="7.75,8.6"><h2><span>人看清自己怎么判断，</span><br><span>智能体看清自己受什么限制。</span></h2></div>
+<div class="cap" data-t="8.8,9.55"><h2><span>两边相接的地方，</span><span>就是元点。</span></h2><p>一元复始　不黑　不谄　不逾矩　不拔苗　不断更</p></div>
+<div class="cap dawn" data-t="9.95,10.4"><h2>你安装的不是飞鑫。</h2></div>
+<div class="cap dawn end" data-t="10.45,99"><h2><span>你可以理解成，</span><br><span>AI 女娲刚捏出</span><span>一副尚未成型的泥胎，</span><br><span>而决定 ta 的人，只能是你。</span></h2><p>伸手捏一捏它</p><div class="go"><a class="p" href="install.html">把泥胎装上</a><a href="index.html">回首页</a></div></div>
+</main>
+</div></div>
+<script>
+/* 一切画面由 render(t) 依滚动位置算出：同一把粒子（知识／沙）贯穿六幕，
+   星河 → 记不住 → 散沙 → 方圆 → 选择 → 两圈相接 → 元点 → 天亮。无外站资源、无依赖。 */
+(function(){
+'use strict';
+var END=11, $=function(i){return document.getElementById(i)}, c=$('c'), g=c.getContext('2d'), stage=$('stage'), chap=$('chap');
+var q=new URLSearchParams(location.search), still=q.has('t'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var cl=function(x){return x<0?0:x>1?1:x}, sg=function(t,a,b){return cl((t-a)/(b-a))}, mix=function(a,b,k){return a+(b-a)*k},
+  io=function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
+var seed=20260505, rnd=function(){seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+var caps=[].map.call(document.querySelectorAll('.cap'),function(e){var a=e.dataset.t.split(',').map(Number);return{e:e,a:a[0],b:a[1]}});
+var CH=[[.9,'壹','大脑'],[2.2,'贰','失忆'],[4.1,'叁','规矩'],[6.55,'肆','品味'],[7.7,'伍','元点'],[9.95,'陆','泥胎']];
+var W,H,S,N,P,cy,shapes,curCh=-1;
+
+function glyphs(txt,size,x,y){            // 把字采样成点
+  var o=document.createElement('canvas'),k=o.getContext('2d',{willReadFrequently:true});
+  var w=o.width=Math.ceil(size*txt.length*1.1),h=o.height=Math.ceil(size*1.3);
+  k.font='700 '+size+'px FXSerif,"Noto Serif SC",serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,w/2,h/2);
+  var d=k.getImageData(0,0,w,h).data,pts=[];
+  for(var j=0;j<h;j+=2)for(var i=0;i<w;i+=2)if(d[(j*w+i)*4+3]>128)pts.push([i-w/2+x,j-h/2+y]);
+  return pts;
+}
+function build(){
+  var r=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;S=Math.min(W,H*.8);cy=H*(W>H?.365:.4);
+  c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);
+  N=W<700?2000:4600;seed=20260505;P=[];
+  var word=glyphs('记不住',Math.min(W*.27,H*.34),W/2,H*.34), yd=glyphs('元点',Math.min(W*.42,H*.5),W/2,cy);
+  var cols=Math.ceil(Math.sqrt(N*W/(H*.62))),gap=W/cols,R=S*.36;
+  for(var i=0;i<N;i++){
+    var p={u:rnd(),v:rnd(),w:rnd(),s:rnd()},a;
+    p.gr=Math.pow(rnd(),.95)*Math.max(W,H)*.74;p.ga=(i%2)*Math.PI+p.gr/Math.max(W,H)*7.5+(rnd()-.5)*1.5;p.gz=(rnd()-.5)*(1-p.gr/Math.max(W,H))*S*.22;
+    a=word[Math.floor(rnd()*word.length)]||[W/2,cy];p.wx=a[0]+rnd()*2;p.wy=a[1]+rnd()*2;
+    p.dx=rnd()*W*1.2-W*.1;p.dy=rnd()*H*.95;
+    var z=rnd();                               // 方圆：外圆内方
+    if(i%2){a=z*6.2832;p.cx=W/2+Math.cos(a)*R;p.cy=cy+Math.sin(a)*R;p.o=z}
+    else{var e=R*.7071,k=z*4,f=k%1*2-1,m=Math.floor(k);p.cx=W/2+e*(m==0?f:m==1?1:m==2?-f:-1);p.cy=cy+e*(m==0?-1:m==1?f:m==2?1:-f);p.o=z}
+    p.cx+=(rnd()-.5)*3;p.cy+=(rnd()-.5)*3;
+    p.qx=(i%cols+.5)*gap;p.qy=H*.08+(Math.floor(i/cols)+.5)*gap;p.on=Math.abs(p.qy-path(p.qx))<gap*.5;if(p.on)p.qy=path(p.qx);
+    p.side=i%2?1:-1;p.ra=rnd()*6.2832;p.rr=1+(rnd()-.5)*.022;
+    a=yd[Math.floor(rnd()*yd.length)]||[W/2,cy];p.yx=a[0]+rnd()*2;p.yy=a[1]+rnd()*2;
+    P.push(p);
+  }
+}
+function path(x){var k=x/W;return cy+H*.03+Math.sin(k*5.2+.6)*H*.16-Math.sin(k*11)*H*.045}
+var RAD=function(){return Math.min(W*.22,H*.28)};
+function sep(t){return mix(1.25,.62,io(sg(t,7.9,8.45)))*RAD()}
+// 每个形状回传 [x,y]
+var F={
+  gal:function(p,t,T){var a=p.ga+T*.012+t*.32,z=1+sg(t,0,2)*.35;var x=Math.cos(a)*p.gr*z,y=Math.sin(a)*p.gr*z*.4+p.gz;return[W/2+x*.96-y*.28,H*.36+y*.96+x*.2]},
+  word:function(p){return[p.wx,p.wy]},
+  dust:function(p,t,T){return[((p.dx+t*W*.10*(.3+p.v)+T*6*p.v)%(W*1.2)+W*1.2)%(W*1.2)-W*.1,p.dy+Math.sin(T*.4+p.u*9)*8]},
+  sq:function(p){return[p.cx,p.cy]},
+  grid:function(p){return[p.qx,p.qy]},
+  two:function(p,t){var r=RAD()*p.rr;return[W/2+p.side*sep(t)+Math.cos(p.ra)*r,cy+Math.sin(p.ra)*r]},
+  yd:function(p){return[p.yx,p.yy]},
+  mote:function(p,t,T){return[p.dx+Math.sin(T*.3+p.u*9)*12,((p.dy-T*5*(.3+p.v)-(t-9.6)*H*.12)%H+H)%H]}
+};
+var K=[[2,2.4,'gal','word'],[2.9,3.35,'word','dust'],[4,4.8,'dust','sq'],[6.4,6.85,'sq','grid'],[7.5,8,'grid','two'],[8.6,9.05,'two','yd'],[9.55,10.05,'yd','mote']];
+// 飞鑫照片去背（睁眼／闭眼）与泥面贴图
+var IM={},load=function(n){return new Promise(function(ok){var i=new Image();i.onload=i.onerror=ok;i.src='assets/'+n+'.webp';IM[n]=i})};
+// 泥胎：时间, x, y(占高), 半径(占S), 未成型程度, 睁眼, 透明
+var C=[[0,.5,.7,.05,1,0,1],[.9,.5,.62,.075,1,0,1],[2.05,.5,.56,.1,1,0,1],[2.4,.5,.6,.075,1,0,1],[3,.5,.6,.075,1,0,1],[3.4,.5,.4,.15,.85,0,1],[4,.5,.4,.15,.85,0,1],[4.75,.5,.4,.165,.05,0,1],[5.05,.5,.4,.165,.05,0,1],[5.1,.5,.4,.165,.05,1,1],[6.4,.5,.4,.165,.05,1,1],[6.8,.06,.4,.07,.05,1,1],[7.5,.94,.4,.07,.05,1,1],[7.95,.8,.4,.075,.05,1,1],[8.6,.62,.4,.075,.05,1,1],[8.85,.5,.4,.075,.05,0,0],[9.55,.5,.4,.05,1,0,0],[10.05,.5,.36,.2,1,0,1],[11,.5,.33,.2,1,0,1]];
+function clay(t){for(var i=1;i<C.length-1&&t>C[i][0];i++);var a=C[i-1],b=C[i],k=sg(t,a[0],b[0]);k=(a[0]==6.8||a[0]==7.95)?k:io(k);return a.map(function(v,j){return mix(v,b[j],k)})}
+var ND=96,dent=new Float32Array(ND),ptr=null,box=[0,0,1];
+function radius(a,l){                       // 方块（超椭圆）与泥团之间
+  var co=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a)),sq=Math.pow(Math.pow(co,5)+Math.pow(si*1.08,5),-.2);
+  var lump=1+.13*Math.sin(a*2+.7)+.09*Math.sin(a*3+2.1)+.05*Math.sin(a*5+4)+.022*Math.sin(a*9);
+  return mix(sq,lump,l);
+}
+function outline(x,y,r,l,k){g.beginPath();for(var i=0;i<=ND;i++){var a=i/ND*6.2832,q=radius(a,l)*r*k*(1-dent[i%ND]);g[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
+// r＝身体半宽。照片里：身体半宽 227、身体中心 (376,250)、胸口光点 (361,344)
+function feixin(x,y,r,al,eye,T,glow){
+  var z=r/227,shut=eye<.5||(!still&&!calm&&(T%4.6)>4.44),i=IM[shut?'feixin-shut':'feixin'];if(!i.naturalWidth)return;
+  g.globalAlpha=al;g.imageSmoothingQuality='high';g.drawImage(i,x-376*z,y-250*z,765*z,595*z);
+  var cx=x-15*z,cy2=y+94*z,q=r*(.34+.5*glow)*(calm||still?1:.94+.06*Math.sin(T*2)),h=g.createRadialGradient(cx,cy2,0,cx,cy2,q);h.addColorStop(0,'rgba(255,232,170,'+(.4+.55*glow)+')');h.addColorStop(.3,'rgba(255,196,110,'+(.16+.3*glow)+')');h.addColorStop(1,'rgba(255,180,90,0)');
+  g.globalCompositeOperation='lighter';g.fillStyle=h;g.fillRect(cx-q,cy2-q,2*q,2*q);g.globalCompositeOperation='source-over';
+}
+function drawClay(t,T){
+  var s=clay(t),x=s[1]*W,y=s[2]*H,r=s[3]*S,l=s[4],al=s[6];if(al<.01)return;
+  var hop=Math.abs(Math.sin(x/W*42))*r*.22,on=path(x)-r*1.75-hop;
+  if(t>6.8&&t<7.5)y=on;else if(t>=6.4&&t<=6.8)y=mix(y,on,io(sg(t,6.4,6.8)));else if(t>=7.5&&t<7.95)y=mix(on,cy-RAD()*.12,io(sg(t,7.5,7.95)));
+  if(t>7.5&&t<9){var rx=W/2+sep(t)+RAD()*.24;x=t<7.95?mix(x,rx,io(sg(t,7.5,7.95))):rx;r=mix(r,RAD()*.27,io(sg(t,7.5,7.95)));if(t>=7.95)y=cy-RAD()*.12}
+  if(q.has('y'))y=+q.get('y')*H;            // 只给截首页封面图用
+  y+=Math.sin(T*.9)*r*.035;box=[x,y,r];
+  var tilt=(t>3.1&&t<4.1)?Math.sin(t*22)*.22*Math.sin(sg(t,3.1,4.1)*Math.PI):0,day=sg(t,9.55,10.05);
+  g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(tilt);g.translate(-x,-y);
+  // 光晕／影子
+  var h=g.createRadialGradient(x,y,r*.6,x,y,r*2.6);h.addColorStop(0,'rgba(224,138,88,'+.34*(1-day)+')');h.addColorStop(1,'rgba(224,138,88,0)');g.fillStyle=h;g.fillRect(x-r*3,y-r*3,r*6,r*6);
+  if(day>0){g.save();g.globalAlpha=al*day;g.translate(x,y+r*1.28);g.scale(1,.13);var d=g.createRadialGradient(0,0,0,0,0,r*1.25);d.addColorStop(0,'rgba(70,40,24,.42)');d.addColorStop(1,'rgba(70,40,24,0)');g.fillStyle=d;g.fillRect(-r*1.4,-r*1.4,r*2.8,r*2.8);g.restore()}
+  var me=t<9?sg(t,4.75,4.98):0;            // 泥团磨成方块后，化成飞鑫
+  if(me<1){g.globalAlpha=al;outline(x,y,r,l,1);var f=g.createRadialGradient(x-r*.42,y-r*.5,r*.08,x,y,r*1.5);f.addColorStop(0,'#eea577');f.addColorStop(.5,'#d07a4f');f.addColorStop(1,'#8d4629');g.fillStyle=f;g.fill();
+  if(IM['clay-skin'].naturalWidth){g.save();g.clip();g.drawImage(IM['clay-skin'],x-r*1.36,y-r*1.36,r*2.72,r*2.72);g.restore();
+    var sh=g.createRadialGradient(x-r*.45,y-r*.55,r*.1,x,y,r*1.45);sh.addColorStop(0,'rgba(255,214,180,.3)');sh.addColorStop(.45,'rgba(120,50,25,.04)');sh.addColorStop(1,'rgba(50,16,6,.62)');g.fillStyle=sh;g.fill()}
+  if(!IM['clay-skin'].naturalWidth){g.save();g.clip();                        // 指纹：越未成型越明显
+  g.lineWidth=Math.max(.6,r*.011);g.strokeStyle='rgba(98,44,22,'+(.1+.2*l)+')';
+  for(var i=1;i<9;i++){g.beginPath();g.ellipse(x+r*.34,y+r*.36,r*.085*i,r*.06*i,-.6,.35*Math.sin(i*2.3),5.3+.6*Math.sin(i*1.7));g.stroke()}
+  g.restore()}
+  }
+  if(me>0)feixin(x,y,r,al*me,s[5],T,sg(t,8.2,8.5));
+  g.restore();
+}
+function seal(txt,x,y,s,k){if(k<=0)return;g.save();g.globalAlpha=cl(k*1.5);g.translate(x,y);var z=mix(1.5,1,io(k));g.scale(z,z);g.fillStyle='#c8372a';g.beginPath();g.roundRect(-s*.5,-s*.9,s,s*1.8,s*.1);g.fill();g.fillStyle='#fbf3e4';g.font='700 '+s*.62+'px FXSerif,"Noto Serif SC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt[0],0,-s*.37);g.fillText(txt[1],0,s*.4);g.restore()}
+function render(t,T){
+  if(calm||still)T=1;
+  var day=io(sg(t,9.55,10.05)),m=function(a,b){return Math.round(mix(a,b,day))};
+  var bg=g.createRadialGradient(W/2,H*.4,0,W/2,H*.4,Math.max(W,H)*.8);
+  bg.addColorStop(0,'rgb('+m(15,251)+','+m(48,247)+','+m(54,238)+')');bg.addColorStop(1,'rgb('+m(4,238)+','+m(16,229)+','+m(19,211)+')');
+  g.globalAlpha=1;g.fillStyle=bg;g.fillRect(0,0,W,H);
+  var A='gal',B='gal',k=0;for(var i=0;i<K.length;i++)if(t>=K[i][0]){A=K[i][2];B=K[i][3];k=sg(t,K[i][0],K[i][1])}
+  var walk=clay(t)[1]*W,grid=sg(t,6.5,6.85)*(1-sg(t,7.5,7.8)),lens=sg(t,8.25,8.5)*(1-sg(t,8.6,8.9));
+  // 两圈与眼：交叠处亮起，像一只睁开的眼
+  if(t>7.6&&t<9){var r=RAD(),d=sep(t),al=sg(t,7.8,8.1)*(1-sg(t,8.6,8.9));
+    [[-1,'#e8c07a'],[1,'#7fc4cf']].forEach(function(o){g.globalAlpha=.09*al;g.fillStyle=o[1];g.beginPath();g.arc(W/2+o[0]*d,cy,r,0,7);g.fill()});
+    if(lens>0){g.save();g.beginPath();g.arc(W/2-d,cy,r,0,7);g.clip();g.beginPath();g.arc(W/2+d,cy,r,0,7);g.clip();var e=g.createRadialGradient(W/2,cy,0,W/2,cy,r*.8);e.addColorStop(0,'rgba(255,236,190,'+.95*lens+')');e.addColorStop(.12,'rgba(240,170,100,'+.75*lens+')');e.addColorStop(1,'rgba(224,138,88,'+.12*lens+')');g.globalAlpha=1;g.fillStyle=e;g.fillRect(0,0,W,H);g.restore()}
+    g.globalAlpha=al;g.fillStyle='#f3eee0';g.font='700 '+Math.max(17,r*.17)+'px FXSerif,"Noto Serif SC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('人',W/2-d-r*.3,cy);g.fillText('智能体',W/2+d+r*.26,cy+r*.5)}
+  var gl=1-sg(t,1.9,2.3);if(gl>0){var gg=g.createRadialGradient(0,0,0,0,0,S*.7);gg.addColorStop(0,'rgba(255,226,170,.4)');gg.addColorStop(.2,'rgba(240,190,135,.15)');gg.addColorStop(.5,'rgba(232,168,120,.04)');gg.addColorStop(1,'rgba(232,168,120,0)');g.save();g.globalAlpha=gl;g.translate(W/2,H*.36);g.rotate(.22);g.scale(1.5,.55);g.fillStyle=gg;g.fillRect(-S,-S,2*S,2*S);g.restore()}
+  for(i=0;i<N;i++){
+    var p=P[i],a=F[A](p,t,T),x=a[0],y=a[1];
+    if(k>0){var kk=io(cl(k*1.55-((A=='dust'&&B=='sq')?p.o:p.u)*.55)),b=F[B](p,t,T),sw=Math.sin(kk*Math.PI)*S*.07;x=mix(x,b[0],kk)+Math.cos(p.v*6.28)*sw;y=mix(y,b[1],kk)+Math.sin(p.v*6.28)*sw}
+    var z=.7+p.s*p.s*1.7,o=.45+.55*p.w,col=p.w>.8?'#e8a878':p.w>.62?'#e8cf9a':'#e9e6da';
+    if(day>.5){col='#b9683f';o*=.32}
+    if(grid>0){var hit=p.on&&p.qx<=walk;o=mix(o,hit?1:.38,grid);if(hit){col='#f0b45f';z=mix(z,4,grid)}else z=mix(z,1.1,grid)}
+    if(B=='two'&&t>7.7)col=p.side<0?'#e8c07a':'#7fc4cf';
+    if(!calm&&!still)o*=.82+.18*Math.sin(T*1.6+p.u*40);
+    g.globalAlpha=o;g.fillStyle=col;if(z<1.6)g.fillRect(x,y,z*1.3,z*1.3);else{g.beginPath();g.arc(x,y,z*.8,0,7);g.fill()}
+  }
+  g.globalAlpha=1;drawClay(t,T);
+  var out=1-sg(t,6.3,6.5);if(t>5.6&&out>0){var R=S*.36,ss=Math.max(26,S*.066);['删除','覆盖','发布','花钱'].forEach(function(w,j){seal(w,W/2+(j%2?1:-1)*R*.86,cy+(j<2?-1:1)*R*.72,ss,sg(t,5.68+j*.12,5.84+j*.12)*out)})}
+  caps.forEach(function(o){var v=Math.min(sg(t,o.a,o.a+.13),1-sg(t,o.b-.12,o.b));o.e.style.opacity=v;o.e.style.marginBottom=(-18*(1-sg(t,o.a,o.a+.13)))+'px';if(o.b==99){o.e.style.pointerEvents=v>.5?'auto':'none';o.e.style.visibility=v>.02?'visible':'hidden'}});
+  var n=-1;CH.forEach(function(h,j){if(t>=h[0])n=j});if(n!=curCh){curCh=n;if(n>=0)chap.innerHTML='<b>'+CH[n][1]+'</b>'+CH[n][2]}chap.style.opacity=n<0?0:1;
+  stage.classList.toggle('dawn',day>.5);
+}
+var tr=$('track'),cur=0,t0=performance.now();
+function want(){return cl(scrollY/(tr.offsetHeight-innerHeight||1))*END}
+function press(){                           // 天亮后可以捏：凹痕会留下
+  if(!ptr||cur<10.1)return;var dx=ptr[0]-box[0],dy=ptr[1]-box[1],d=Math.hypot(dx,dy),a=(Math.atan2(dy,dx)+6.2832)%6.2832,edge=radius(a,1)*box[2];
+  if(d<edge*1.02&&d>edge*.35)for(var i=0;i<ND;i++){var q=Math.abs(i/ND*6.2832-a);q=Math.min(q,6.2832-q);var need=(1-d/edge)*Math.exp(-q*q/.07);if(need>dent[i])dent[i]+=(Math.min(need,.42)-dent[i])*.35}
+}
+function loop(n){var w=want();cur=calm?w:Math.abs(w-cur)<.0005?w:cur+(w-cur)*.11;press();render(cur,(n-t0)/1000);requestAnimationFrame(loop)}
+stage.addEventListener('pointermove',function(e){var b=stage.getBoundingClientRect();ptr=[e.clientX-b.left,e.clientY-b.top]});
+stage.addEventListener('pointerleave',function(){ptr=null});
+function start(){
+  tr.style.height=END*85+'vh';build();cur=want();
+  var lw=innerWidth,lh=innerHeight;addEventListener('resize',function(){if(innerWidth!=lw||Math.abs(innerHeight-lh)>140){lw=innerWidth;lh=innerHeight;build()}});
+  if(still){if(q.has('bare'))document.querySelectorAll('.cap,.chap,.bar').forEach(function(e){e.style.display='none'});tr.style.height='100vh';render(+q.get('t'),1)}
+  else requestAnimationFrame(loop);
+}
+Promise.race([Promise.all([load('feixin'),load('feixin-shut'),load('clay-skin'),document.fonts.load('700 40px FXSerif','元点记不住删除').catch(function(){})]),new Promise(function(r){setTimeout(r,2500)})]).then(start);
+})();
+</script>
+</body>
+</html>

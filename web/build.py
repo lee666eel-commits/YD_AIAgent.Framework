@@ -5,8 +5,8 @@
   python web/build.py --check    生成后检查：所有站内链接都指到真实存在的文件
   python web/build.py --brand <品牌包夹> --out <输出夹>   品牌版（页脚署名＋logo）；默认是中性版
 
-唯一来源是原 md：站里没有手抄的正文，改文档后重跑一次即可。只有 home.md（首页）是专为网站写的。
-依赖：pip install markdown（只有生成时要；dist/ 里是纯 HTML／CSS，不含脚本）。
+唯一来源是原 md：站里没有手抄的正文，改文档后重跑一次即可。只有 home.md（首页）、feixin.md（飞鑫的半生·文字版）、story.html（同一故事的动态版）是专为网站写的。
+依赖：pip install markdown（只有生成时要；dist/ 里除了 story.html 有一段内嵌脚本，其余是纯 HTML／CSS；不载入任何外部资源）。
 """
 import datetime, html, json, os, re, shutil, sys
 import markdown
@@ -51,6 +51,7 @@ SAMPLE_SRC = {"a": "A-文风指纹", "b": "B-评语与批改", "c": "C-海报与
               "e": "E-教学影片与字幕对时间", "f": "F-题库与课文测验", "g": "G-真题分析与讲评PPT", "h": "H-互动课件与单文件小工具"}
 PAGES = [
     ("index", "首页", "起步", open(os.path.join(WEB, "home.md"), encoding="utf-8").read()),
+    ("feixin", "飞鑫的半生", "起步", open(os.path.join(WEB, "feixin.md"), encoding="utf-8").read()),
     ("start", "从这里开始", "起步", read("docs", "00-从这里开始.md")),
     ("install", "安装", "起步", "# 安装\n\n" + sec("安装")),
     ("map", "地图：我在哪", "日常使用", read("docs", "01-地图.md")),
@@ -209,10 +210,10 @@ def build():
     for f in os.listdir(DIST):  # 只清内容、不删夹子本身：夹子可能正被资源管理器／浏览器打开
         p = os.path.join(DIST, f)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
-    os.makedirs(os.path.join(DIST, "assets"))
+    shutil.copytree(os.path.join(WEB, "assets"), os.path.join(DIST, "assets"))
+    shutil.copy(os.path.join(WEB, "story.html"), DIST)
     for d in ("samples", "yuandian"):
         os.makedirs(os.path.join(DIST, d))
-    shutil.copy(os.path.join(WEB, "assets", "style.css"), os.path.join(DIST, "assets", "style.css"))
     for f in ("logo.png", "favicon.png") if BRAND else ():
         shutil.copy(os.path.join(BRAND_DIR, f), os.path.join(DIST, "assets", f))
     for i, (name, *_rest) in enumerate(PAGES):

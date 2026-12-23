@@ -1,4 +1,4 @@
-/* 纸、墨、朱：配色取自 logo（墨青圆底、朱红笔画）。无外链字体、无脚本，离线可看。 */
+/* 纸、墨、朱：配色取自 logo（墨青圆底、朱红笔画）。无外链资源，离线可看。fx-serif.woff2＝Noto Serif SC 子集（SIL OFL 1.1）。 */
 :root{
   --paper:#f5f0e6; --paper2:#ebe4d3; --ink:#1c2426; --ink2:#4c585b; --line:#d6ccb6;
   --teal:#08252b; --teal2:#12383f; --red:#b5291a; --code:#e9e1cd; --link:#0d4f59;
@@ -103,6 +103,23 @@ tr:last-child td{border-bottom:0}
 .card .num{font:700 1.6rem/1 var(--serif);color:var(--red)}
 .card b{font-family:var(--serif);font-size:1.1rem}
 .card span:last-child{font-size:.9rem;color:var(--ink2);text-wrap:pretty}
+
+@font-face{font-family:FXSerif;src:url(fx-serif.woff2) format("woff2");font-weight:700;font-display:swap}
+.cover{position:relative;overflow:hidden;display:grid;justify-items:center;align-content:end;gap:.2rem;min-height:min(74vh,620px);margin:1.2rem -16px 1.6rem;padding:24px 20px 34px;background:#071a1e;color:#f3eee0;text-align:center}
+.cover .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover>:not(.bg){position:relative;margin:0}
+.cover .hero-logo{width:96px;height:auto}
+.cover .lead{font-size:1.02rem}
+.cover .half{font:700 clamp(2.5rem,8.5vw,4.4rem)/1.35 FXSerif,var(--serif);letter-spacing:.14em;margin-right:-.14em}
+.ways{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:1rem!important}
+.ways a{padding:.45em 1.6em;border:1px solid #f3eee0aa;border-radius:99px;color:#f3eee0;text-decoration:none;font-weight:700}
+.ways a.p{background:#d07a4f;border-color:#d07a4f;color:#1d0f09}
+.portrait{display:block;width:100%;height:auto;border-radius:16px}
+.clay{display:grid;gap:6px;align-items:center;margin:1.2rem 0;padding:18px 22px 24px;background:#fbf7ee;color:#1c2426;border-radius:16px}
+.clay span{display:inline-block}
+.clay img{-webkit-mask:radial-gradient(closest-side,#000 72%,#0000);mask:radial-gradient(closest-side,#000 72%,#0000);width:min(100%,300px);height:auto;justify-self:center}
+.clay p{margin:0;font:700 1.22rem/1.9 FXSerif,var(--serif)}
+@media (min-width:700px){.cover{margin:1.2rem 0 1.6rem;border-radius:16px}.clay{grid-template-columns:280px 1fr;gap:26px;padding:14px 30px 14px 14px}}
 
 /* 翻页与页脚 */
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:44rem;margin:3rem auto 0}

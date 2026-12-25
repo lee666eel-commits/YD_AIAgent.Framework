@@ -46,7 +46,8 @@ python "$HOME\.claude\skills\s04\harvest.py"
 
 ## Step 3：error-log（1 轮）
 
-- 摘要「报错」列表 → 判哪些是**新的、有教训的**（同类坑已在 `ops/TRAPS.md` 或记忆里的不重写），一次 `Add-Content` 追加（单引号 here-string）
+- 自动记下的报错：先跑 `python "$HOME/.claude/hooks/error_auto.py" status`。「开」→ 跑 `list`，照印出来的守则判断，最后 `done`；「关」→ 跳过；「还没问过」→ 先告诉用户它做什么、大约花多少，问要不要开；答应了先跑 `on` 再 `list`，没答应就跳过
+- 摘要「报错」列表（跟上面有重叠，只补上面没有的）→ 判哪些是**新的、有教训的**（同类坑已在 `ops/TRAPS.md` 或记忆里的不重写），一次 `Add-Content` 追加（单引号 here-string）
 - 顺手数 `CLAUDE.md` 与各份 `ops/*.md` 的行数，超过 `ops/MAINTENANCE.md` 第 3 节上限的，进报告
 - 整节无 ❌／🔑 就**移**到 `memory/archive/error-log-archive-[YYYY-MM-DD].md`，**不论天数**（移不是删）。新 ❌ 若属设计内拦截／不打算修／已有绕法 → 当场提炼成一行进 `ops/TRAPS.md`「已知限制」节，不进 error-log。报告里写明移了几条
 

@@ -13,6 +13,7 @@
 |---|---|
 | `ops/TRAPS.md`、`ops/TRAPS-附录.md` | 确认修好的坑，补一条 |
 | `~/.claude/memory/error-log.md` | 补报错记录 |
+| `~/.claude/memory/error-auto.md` | 不手改；由 `hooks/error_auto.py` 记录与归档（每周报错判断） |
 | `~/.claude/memory/lines/*.md`（线档） | 只经 `hooks/line.py`（claim／put／tidy）写；`ACTIVE.md` 是它生成的，不直接写。例外：`_等点名.md`、`_未认领.md` 这类下划线档它不收，直接改文件 |
 | auto-memory 里的 `feedback_*`、`project_*` 与 `MEMORY.md` 索引行 | 按 `/s03` 的规则新增或补充 |
 | `ops/LETTER.md` 第四节 | 只往下加 |

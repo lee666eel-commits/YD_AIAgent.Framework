@@ -152,7 +152,7 @@ def digest(root):
     for d, _, fs in os.walk(root):
         for f in fs:
             p = os.path.join(d, f)
-            if f == '.names-applied.json':
+            if f == '.names-applied.json' or '__pycache__' in d:
                 continue
             rel = os.path.relpath(p, root)
             h[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()

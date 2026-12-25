@@ -14,7 +14,7 @@ for k in ('MEM_DIR', 'ACTIVE_PATH', 'HISTORY_PATH', 'CTB_PROJ_DIR', 'CTB_REPOS')
 
 
 def run(cmd, stdin=None):
-    r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, encoding='utf-8', env=env, timeout=120)
+    r = subprocess.run(cmd, input=stdin or '', capture_output=True, text=True, encoding='utf-8', env=env, timeout=120)
     return r.returncode, (r.stdout or '') + (r.stderr or '')
 
 
@@ -74,6 +74,28 @@ rc, out = run([py, os.path.join(cl, 'hooks', 'line.py'), 'breakpoint'],
 t = open(os.path.join(cl, 'memory', 'lines', '示例线.md'), encoding='utf-8').read()
 assert rc == 0 and '桌面版继续做 demo' in t, (rc, out, t)
 print('3b Desktop session auto-route OK')
+
+# 3c the same Stop hook records tool errors; a week later a new chat gets the explain-first note, a resumed one does not
+rc, out = run([py, os.path.join(cl, 'hooks', 'error_auto.py'), 'test'])
+assert rc == 0 and 'selftest OK' in out, out
+with open(tp, 'a', encoding='utf-8') as f:
+    f.write(json.dumps({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': 'e1', 'name': 'Bash', 'input': {}}]}}) + '\n')
+    f.write(json.dumps({'type': 'user', 'timestamp': '2026-01-02T00:00:00.000Z', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': 'e1', 'is_error': True, 'content': 'Exit code 127\nbash: foo: command not found'}]}}) + '\n')
+run([py, os.path.join(cl, 'hooks', 'line.py'), 'breakpoint'], json.dumps({'session_id': 'desktop-0002', 'transcript_path': tp, 'hook_event_name': 'Stop'}))
+assert 'foo: command not found' in open(os.path.join(cl, 'memory', 'error-auto.md'), encoding='utf-8').read()
+env.pop('CLAUDE_CODE_ENTRYPOINT', None)
+opening = lambda src: json.loads(run([py, os.path.join(cl, 'hooks', 'load-active.py')], json.dumps({'source': src}))[1])['hookSpecificOutput']['additionalContext']
+assert '[每周报错判断' not in opening('startup')
+st = os.path.join(cl, 'memory', '.error-auto.json')
+open(st, 'w').write(json.dumps({'since': '2026-01-01T00:00:00Z'}))
+assert '[每周报错判断' not in opening('resume')
+o = opening('startup')
+assert '第一次' in o and '没选就不要跑' in o and '示例线' in o, o
+assert '[每周报错判断' not in opening('startup'), 'asked twice'
+p = subprocess.Popen([py, os.path.join(cl, 'hooks', 'load-active.py')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
+assert '示例线' in json.loads(p.stdout.read())['hookSpecificOutput']['additionalContext'], 'a stdin left open must not block the desk'
+p.wait(10); p.stdin.close()
+print('3c auto error record + weekly note OK')
 
 # 4 harvest.py finds a session under the HOME-derived project dir
 proj = os.path.join(cl, 'projects', re.sub(r'[^A-Za-z0-9]', '-', home))

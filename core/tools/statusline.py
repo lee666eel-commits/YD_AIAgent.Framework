@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """[T02] 状态行：一行看完 模型｜5 小时与每周用量（附多久后重置）｜花钱速度｜上下文大小｜缓存。
 
-数字全部来自 Claude Code 自己传进来的 JSON，不联网、不写文件。没有的栏位就不显示：
+数字全部来自 Claude Code 自己传进来的 JSON，不联网。没有的栏位就不显示：
+（只写一个小档 ~/.claude/rate_limits.json，存用量百分比与重置时间，给 H07 判断「这周的用量重置了没」。）
 用量百分比只有订阅方案才有，而且要等第一次回答之后；花费是按标价估算，不是账单。
 
   python statusline.py test   自检
 可选部件，默认不接线；接线见 settings.optional.json 里的 statusLine。
 """
-import json, sys, time
+import json, os, sys, time
 
 WARN_TOKENS = 200_000  # 上下文超过这个数就变黄，提醒开新对话；按你的模型与习惯改
 
@@ -70,6 +71,19 @@ if __name__ == '__main__':
         selftest()
     else:
         try:
-            print(line(json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))))
+            d = json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))
+            print(line(d))
+            if d.get('rate_limits'):
+                p = os.path.join(os.path.expanduser('~'), '.claude', 'rate_limits.json')
+                tmp = f'{p}.{os.getpid()}'
+                try:  # 写不进就算了，下一次刷新再写；不能影响状态行
+                    with open(tmp, 'w', encoding='utf-8') as f:
+                        json.dump(d['rate_limits'], f)
+                    os.replace(tmp, p)
+                except OSError:
+                    try:
+                        os.remove(tmp)
+                    except OSError:
+                        pass
         except Exception as e:  # 状态行坏了就说一声，别整行空白
             print(f'状态行 T02 出错：{type(e).__name__}')

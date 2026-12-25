@@ -394,6 +394,12 @@ def cmd_breakpoint():
     ev = d.get('hook_event_name') or '?'
     why = d.get('reason') or d.get('trigger') or ''
     outcome = breakpoint_write(sid, tp, ev, why)
+    try:  # [H07] same trigger, separate file; a failure there must never cost the breakpoint
+        import error_auto
+        error_auto.MEM = MEM
+        error_auto.record(sid, tp)
+    except Exception as e:
+        outcome += f' ERROR[H07] {type(e).__name__}'
     log = os.path.join(lines_dir(), '.hooklog')
     try:  # one line per fire: which session, where it went (or why it was skipped)
         prev = read(log).splitlines()[-300:] if os.path.exists(log) else []

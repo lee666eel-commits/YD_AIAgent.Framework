@@ -40,7 +40,7 @@
 <ol>
 <li>备份整个 <code>~/.claude/</code>。</li>
 <li>把旧的框架技能移出 <code>~/.claude/skills/</code>：<code>names.json</code> 里每一项现在的名字，就是要移走的那个夹（装过一次的，S10 那个夹叫 <code>fk</code>）。你自己另外装的技能不要动。再把 <code>~/.claude/.names-applied.json</code> 移走。漏了这一步，旧名和新编号会各有一份。</li>
-<li>照上面第 1 步复制新版。再从刚才的备份里，把旧 <code>names.json</code> 里你起的名字抄进新的那份；你自己在 <code>ops/TRAPS.md</code> 补过的坑也从备份抄过来。</li>
+<li>照上面第 1 步复制新版。再从刚才的备份里，把旧 <code>names.json</code> 里你起的名字抄进新的那份；你自己在 <code>ops/TRAPS.md</code> 补过的坑（包括「每周报错判断补进来的」那一节）也从备份抄过来。</li>
 <li><strong>先</strong>用新的 <code>CLAUDE.snippet.md</code> 换掉 <code>CLAUDE.md</code> 里旧的那一段，<strong>再</strong>跑 <code>python "$HOME/.claude/tools/rename.py" --apply</code>。顺序反了，<code>CLAUDE.md</code> 里会留着编号而不是你起的名字。</li>
 </ol>
 <p><strong>你的系统不同，上面几步的写法也不同：</strong></p>

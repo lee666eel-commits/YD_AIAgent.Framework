@@ -45,6 +45,10 @@ triggers:
 2. `fk.py pack`，得到反馈包路径；**把包的全文贴给用户再看一遍**，问：「要送出吗？送不送、什么时候送、用什么方式送，都由你决定。」
 3. 用户自己送（贴到仓库的 Issues、直接发给作者、不送都行；Issues 是公开的，先提醒用户）。用户回「我送了」→ `fk.py sent all`（或指定 id）。用户说先不送 → 什么都不改，包留在 `~/.claude/memory/fk/outbox/`。
 
+## 打了命令没反应
+
+斜杠命令分大小写，也不会猜错字：`/Fk`、`/qk` 都不会运行，要照名字打小写。这是 Claude Code 的行为，不是框架坏了。
+
 ## 自检
 
 `python "$HOME/.claude/skills/s10/fk.py" selftest`，看到 `selftest OK`。

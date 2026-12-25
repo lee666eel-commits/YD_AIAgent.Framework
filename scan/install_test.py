@@ -96,6 +96,36 @@ if PS:
 else:
     print('5 SKIPPED (no PowerShell)')
 
+# 5b a session started in another folder, whose first prompt sits behind a system-reminder: both S04 and S05 must find it
+proj2 = os.path.join(cl, 'projects', 'D--work-demo')
+os.makedirs(proj2)
+with open(os.path.join(proj2, 'beef5678.jsonl'), 'w', encoding='utf-8') as f:
+    for r in ({'type': 'user', 'isCompactSummary': True, 'message': {'role': 'user', 'content': 'This session is being continued from a previous conversation'}},
+              {'type': 'user', 'cwd': 'D:\\work\\demo', 'message': {'role': 'user', 'content': '<system-reminder>\nx\n</system-reminder>\n整理清单'}},
+              {'type': 'assistant', 'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': '理好了'}]}}):
+        f.write(json.dumps(r, ensure_ascii=False) + '\n')
+rc, out = run([py, os.path.join(cl, 'skills', 's04', 'harvest.py')])
+d = open(digest, encoding='utf-8').read()
+assert rc == 0 and 'sessions=2' in out and '任务：整理清单' in d and 'D--work-demo' in d, (out, d)
+env['CTB_PROJ_DIR'] = os.pathsep.join([proj, proj2])
+rc, out = run([py, os.path.join(cl, 'skills', 's04', 'harvest.py')])
+assert 'sessions=2' in out, out
+env['CTB_PROJ_DIR'] = proj
+rc, out = run([py, os.path.join(cl, 'skills', 's04', 'harvest.py')])
+assert 'sessions=1' in out, out
+del env['CTB_PROJ_DIR']
+if PS:
+    s05 = [PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(cl, 'skills', 's05', 'sessions.ps1')]
+    rc, out = run(s05 + ['-Count', '5'])
+    assert rc == 0 and 'beef5678' not in out, out
+    rc, out = run(s05 + ['-Count', '5', '-AllProjects'])
+    assert rc == 0 and 'abcd1234' in out and '整理清单' in out and "Set-Location -LiteralPath 'D:\\work\\demo'; claude --resume beef5678" in out, out
+    md = os.path.join(home, 'export.md')
+    rc, out = run(s05 + ['-AllProjects', '-Export', 'beef', '-OutFile', md])
+    t = open(md, encoding='utf-8-sig').read()
+    assert rc == 0 and '整理清单' in t and 'being continued' not in t, (out, t)
+print('5b other project folders OK')
+
 # 6 fb-audit.ps1 on a temp memory dir
 m = os.path.join(home, 'automem')
 os.makedirs(m)
@@ -126,6 +156,32 @@ else:
     print('7b SKIPPED (no bash)')
 rc, out = run([py, os.path.join(CORE, 'tools', 'rename.py'), '--selftest'])
 assert rc == 0 and 'selftest OK' in out, out
+# 8b run from an installed ~/.claude: private folders are never copied, and a failing run leaves no copy behind
+shutil.copy(os.path.join(CORE, 'names.json'), cl)
+shutil.copytree(os.path.join(cl, 'skills', 's01'), os.path.join(cl, 'skills', 'my-own'))
+tmpd = os.path.join(home, 'tmp8')
+os.makedirs(tmpd)
+probe = ("import sys, os; sys.path.insert(0, sys.argv[1]); import rename; rename.copy_core(sys.argv[2], sys.argv[3]); "
+         "print(sorted(os.listdir(sys.argv[3])), sorted(os.listdir(os.path.join(sys.argv[3], 'skills'))))")
+rc, out = run([py, '-c', probe, os.path.join(cl, 'tools'), cl, os.path.join(tmpd, 'probe')])
+assert rc == 0 and 'names.json' in out and "'projects'" not in out and "'memory'" not in out and 'my-own' not in out, out
+shutil.rmtree(os.path.join(tmpd, 'probe'))
+env.update(TMPDIR=tmpd, TEMP=tmpd, TMP=tmpd)
+left = lambda: [d for d in os.listdir(tmpd) if os.path.isdir(os.path.join(tmpd, d, 'c'))]
+rc, out = run([py, os.path.join(cl, 'tools', 'rename.py'), '--selftest'])
+assert rc == 0 and 'selftest OK' in out and not left(), (out, left())
+os.rename(os.path.join(cl, 'hooks', 'line.py'), os.path.join(cl, 'hooks', 'line.off'))  # make the selftest fail midway
+rc, out = run([py, os.path.join(cl, 'tools', 'rename.py'), '--selftest'])
+assert rc != 0 and not left(), (rc, out, left())
+os.rename(os.path.join(cl, 'hooks', 'line.off'), os.path.join(cl, 'hooks', 'line.py'))
+open(os.path.join(cl, '.names-applied.json'), 'w').write('{}')
+rc, out = run([py, os.path.join(cl, 'tools', 'rename.py'), '--selftest'])
+assert rc != 0 and 'core' in out and not left(), (rc, out)
+os.remove(os.path.join(cl, '.names-applied.json'))
+for k in ('TMPDIR', 'TEMP', 'TMP'):
+    env.pop(k)
+    if k in os.environ:
+        env[k] = os.environ[k]
 print('8 rename tool OK')
 # 9 numbering: every skill dir is a factory number, carries its own number line, and (except the naming tool) the naming-ask block
 names = json.load(open(os.path.join(CORE, 'names.json'), encoding='utf-8'))['skills']

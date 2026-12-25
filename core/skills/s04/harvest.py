@@ -4,8 +4,10 @@ from datetime import datetime
 
 sys.stdout.reconfigure(encoding="utf-8")
 HOME = os.path.expanduser("~")
-# Claude Code names a project dir after the cwd with every non-alphanumeric char turned into '-'
-PROJ = os.environ.get("CTB_PROJ_DIR") or os.path.join(HOME, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", HOME))
+# One folder per directory Claude Code was started in. Default: all of them. To limit it, list folders separated
+# by os.pathsep (';' on Windows): CTB_PROJ_DIR="C:\\a;C:\\b"
+PROJS = [p for p in os.environ.get("CTB_PROJ_DIR", "").split(os.pathsep) if p] or glob.glob(os.path.join(HOME, ".claude", "projects", "*"))
+REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
 MEM = os.path.join(HOME, ".claude", "memory")
 OUT_DIR = os.path.join(MEM, "ctb")
 # extra git repos to check on, separated by os.pathsep (';' on Windows): CTB_REPOS="C:\work\a;C:\work\b"
@@ -35,7 +37,7 @@ def count_lines(p):
         return -1
 
 sessions = []
-for f in sorted(glob.glob(os.path.join(PROJ, "*.jsonl")), key=os.path.getmtime):
+for f in sorted((f for p in PROJS for f in glob.glob(os.path.join(glob.escape(p), "*.jsonl"))), key=os.path.getmtime):
     if os.path.getmtime(f) < since:
         continue
     title, results, errors, cmds, turns = None, [], [], set(), 0
@@ -48,7 +50,7 @@ for f in sorted(glob.glob(os.path.join(PROJ, "*.jsonl")), key=os.path.getmtime):
             t = e.get("type")
             c = (e.get("message") or {}).get("content")
             if t == "user":
-                s = text_of(c)
+                s = "" if e.get("isCompactSummary") else REMINDER.sub("", text_of(c)).strip()
                 if title is None and s and not s.lstrip().startswith("<") and "[Session" not in s[:20]:
                     title = re.sub(r"\s+", " ", s)[:90]
                 for m in re.finditer(r"<command-name>(/[\w.>-]+)</command-name>", s):
@@ -66,7 +68,7 @@ for f in sorted(glob.glob(os.path.join(PROJ, "*.jsonl")), key=os.path.getmtime):
                     results.append(m.group(1).strip()[:300])
     if turns == 0:
         continue
-    sessions.append(dict(id=os.path.basename(f)[:8], mtime=datetime.fromtimestamp(os.path.getmtime(f)).strftime("%m-%d %H:%M"),
+    sessions.append(dict(id=os.path.basename(f)[:8], proj=os.path.basename(os.path.dirname(f)), mtime=datetime.fromtimestamp(os.path.getmtime(f)).strftime("%m-%d %H:%M"),
                          title=title or "(无标题)", turns=turns, cmds=sorted(cmds), result=results[-1] if results else None, errors=errors))
 
 inbox = []
@@ -95,7 +97,7 @@ for name, body in inbox:
     out += [f"### {name}", body, ""]
 out += [f"## Sessions（{len(sessions)} 个）", ""]
 for s in sessions:
-    out.append(f"### {s['id']} {s['mtime']}｜{s['turns']} 轮｜{' '.join(s['cmds']) or '-'}")
+    out.append(f"### {s['id']} {s['mtime']}｜{s['turns']} 轮｜{' '.join(s['cmds']) or '-'}｜{s['proj']}")
     out.append(f"任务：{s['title']}")
     out.append(f"result: {s['result'] or '（无 result 行）'}")
     if s["errors"]:

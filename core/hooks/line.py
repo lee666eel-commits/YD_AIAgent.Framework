@@ -33,9 +33,9 @@ HISTORY = os.environ.get('HISTORY_PATH') or os.path.join(os.path.expanduser('~')
 DESK_CAP = 6000   # chars; SessionStart truncates injected context near 10140
 KEEP = 5          # entries kept in a line's 未整理 section; older ones move to archive
 UNSORTED = '未整理'
-CLAIM_RE = re.compile(r'\[\[claim:([^\]\n]+)\]\]')
+CLAIM_RE = re.compile(r'^\[\[claim:([^\]\n]+)\]\]\s*$', re.M)  # alone on its line, the way `claim` prints it
+REMINDER_RE = re.compile(r'<system-reminder>.*?</system-reminder>', re.S)
 CLAIM_SKILL = 's01'  # the claim skill's name; tools/rename.py rewrites this line when the skill is renamed
-SKILL_RE = re.compile(r'"skill"\s*:\s*"' + re.escape(CLAIM_SKILL) + r'"\s*,\s*"args"\s*:\s*"([^"]+)"')
 CMD_RE = re.compile(r'<command-name>/' + re.escape(CLAIM_SKILL) + r'</command-name>\s*<command-args>([^<]+)</command-args>')
 
 
@@ -235,14 +235,43 @@ def cmd_tidy(name, breakpoint, status=None):
 
 
 # ---------------- hook: breakpoint ----------------
+def text_of(content):
+    if isinstance(content, list):
+        return '\n'.join(b.get('text') or '' for b in content if isinstance(b, dict) and b.get('type') == 'text')
+    return content if isinstance(content, str) else ''
+
+
 def claimed_line(transcript):
-    last = None
+    """Last claim that names an existing line. Counts: the marker in tool output, the claim skill's args,
+    the claim slash command. Example markers in prose or docs never displace a real claim."""
+    base = lambda p: os.path.splitext(os.path.basename(p))[0]
+    names, last = {base(p) for p in line_files()}, None
+
+    def by_name(s):
+        p = resolve(s)
+        return base(p) if p else last
     try:
         with open(transcript, encoding='utf-8', errors='ignore') as f:
             for raw in f:
-                for rx in (CLAIM_RE, SKILL_RE, CMD_RE):
-                    for m in rx.finditer(raw.replace('\\n', '\n')):
-                        last = m.group(1)
+                if '[[claim:' not in raw and CLAIM_SKILL not in raw:
+                    continue
+                try:
+                    msg = json.loads(raw).get('message') or {}
+                    c = msg.get('content')
+                except (ValueError, AttributeError):  # broken line, or JSON that is not a message record
+                    continue
+                for b in c if isinstance(c, list) else [{'type': 'text', 'text': c}]:
+                    if not isinstance(b, dict):
+                        continue
+                    if b.get('type') == 'tool_result':
+                        for m in CLAIM_RE.finditer(text_of(b.get('content'))):
+                            if m.group(1) in names:
+                                last = m.group(1)
+                    elif b.get('type') == 'tool_use' and isinstance(b.get('input'), dict) and b['input'].get('skill') == CLAIM_SKILL:
+                        last = by_name(str(b['input'].get('args') or ''))
+                    elif b.get('type') == 'text' and msg.get('role') == 'user':
+                        for m in CMD_RE.finditer(b.get('text') or ''):
+                            last = by_name(m.group(1))
     except OSError:
         pass
     return last
@@ -290,7 +319,8 @@ def user_prompts(session_id, limit=200):
 
 def transcript_prompts(tp, limit=200):
     """Fallback when history.jsonl has nothing (Claude Desktop 'Code' sessions never write it):
-    real user prompts from the session jsonl. Skips tool results, sidechains, injected <tags>."""
+    real user prompts from the session jsonl. Skips tool results, sidechains, injected <tags>,
+    compaction summaries; a system-reminder glued to a prompt is cut out and the prompt kept."""
     out = []
     try:
         with open(tp, encoding='utf-8', errors='ignore') as f:
@@ -301,19 +331,20 @@ def transcript_prompts(tp, limit=200):
                     o = json.loads(raw)
                 except ValueError:
                     continue
-                if o.get('type') != 'user' or o.get('isSidechain') or o.get('isMeta'):
+                if o.get('type') != 'user' or o.get('isSidechain') or o.get('isMeta') or o.get('isCompactSummary'):
                     continue
                 c = (o.get('message') or {}).get('content')
                 if isinstance(c, list):
                     c = ' '.join(b.get('text', '') for b in c if isinstance(b, dict) and b.get('type') == 'text')
                 if not isinstance(c, str):
                     continue
+                c = REMINDER_RE.sub('', c)
                 m = re.search(r'<command-name>\s*(/?\S+?)\s*</command-name>', c)
                 if m:
                     a = re.search(r'<command-args>(.*?)</command-args>', c, re.S)
                     c = m.group(1) + (' ' + a.group(1) if a else '')
                 d = re.sub(r'\s+', ' ', c).strip()
-                if d and not d.startswith(('<', '[Request interrupted', 'Caveat:')):
+                if d and not d.startswith(('<', '[Request interrupted', 'Caveat:', 'This session is being continued from a previous conversation')):
                     out.append(d[:limit])
     except OSError:
         pass
@@ -461,6 +492,26 @@ def cmd_test():
     assert transcript_prompts(td) == ['帮我改示例封面'], transcript_prompts(td)
     hook({'session_id': 'desktop001', 'transcript_path': td, 'hook_event_name': 'Stop'})
     assert 'sid=desktop0 -> auto:示例线+tp' in read(os.path.join(L, '.hooklog'))
+    # 7b Desktop glues a system-reminder in front of the first prompt: strip it, keep the prompt; compaction summaries are not the user
+    recs = [{'type': 'user', 'message': {'role': 'user', 'content': '<system-reminder>\n注入\n</system-reminder>\n示例封面换颜色'}},
+            {'type': 'user', 'isCompactSummary': True, 'message': {'role': 'user', 'content': 'This session is being continued from a previous conversation that ran out of context.'}},
+            {'type': 'user', 'message': {'role': 'user', 'content': '继续'}}]
+    write(td, ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in recs))
+    assert transcript_prompts(td) == ['示例封面换颜色', '继续'], transcript_prompts(td)
+    # 7c only a real claim counts: example markers in prose, in file dumps, or naming no existing line must not displace it
+    write(os.path.join(L, '另一线.md'), '---\nline: 另一线\nstatus: 🟡\nupdated: 2026-09-28\nbreakpoint: x\n---\n## 现况\n')
+    res = lambda s: {'type': 'user', 'message': {'role': 'user', 'content': [{'type': 'tool_result', 'content': s}]}}
+    recs = [res([{'type': 'text', 'text': '<persisted-output>\nPreview:\n[[claim:示例线]]\n---\nline: 示例线'}]),
+            {'type': 'assistant', 'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': '[[claim:另一线]]'}]}},
+            {'type': 'user', 'message': {'role': 'user', 'content': '文档里写着 [[claim:另一线]]'}},
+            ['[[claim:x]]'], {'message': '[[claim:x]]'}, res([{'type': 'text', 'text': None}, {'type': 'text', 'text': '[[claim:无]]'}]),
+            res("12\tassert out.startswith('[[claim:另一线]]')"), res('[[claim:某条线]]'),
+            {'type': 'assistant', 'message': {'role': 'assistant', 'content': [{'type': 'tool_use', 'name': 'Skill', 'input': {'skill': CLAIM_SKILL, 'args': '没有这条线'}}]}}]
+    write(td, ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in recs))
+    assert claimed_line(td) == '示例线', claimed_line(td)
+    write(td, ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in recs + [res('[[claim:另一线]]\n---')]))
+    assert claimed_line(td) == '另一线', claimed_line(td)  # a later real claim still wins
+    os.remove(os.path.join(L, '另一线.md'))
     # 5 tidy archives 未整理; put replaces section
     cmd_tidy('示例线', '新断点', '🟢')
     t = read(os.path.join(L, '示例线.md'))

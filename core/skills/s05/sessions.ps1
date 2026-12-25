@@ -6,6 +6,7 @@
   [string]$OutFile = "",
   [switch]$OnlyLost,
   [switch]$All,
+  [switch]$AllProjects,  # every folder under projects/, not just $ProjectDir
   # Claude Code names a project dir after the cwd with every non-alphanumeric char turned into '-'
   [string]$ProjectDir = (Join-Path (Join-Path $(if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }) ".claude") ("projects" + [IO.Path]::DirectorySeparatorChar + (($(if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME })) -replace '[^A-Za-z0-9]', '-'))),
   [string]$MemDir = (Join-Path (Join-Path $(if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }) ".claude") "memory")
@@ -16,8 +17,9 @@
 # 下一个会话是否由 :clear 诞生。下一个不是 :clear（而是 :startup 等）→ 未经 /clear 收尾 → 误关候选。
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$SkipPat = 'local-command-caveat|system-reminder|command-name|command-message|local-command-stdout|<caveat'
+$SkipPat = 'local-command-caveat|<system-reminder>|command-name|command-message|local-command-stdout|<caveat'
 $GhostMark = '无文本用户消息'
+$Dirs = if ($AllProjects) { @(Get-ChildItem (Split-Path $ProjectDir) -Directory | ForEach-Object { $_.FullName }) } else { @($ProjectDir) }
 
 # ── se 栏（2026-08-23 加）──────────────────────────────────────────────
 # 「误关」只判有没有 /clear 收尾，跟 /s02 无关；很多「误关」其实是干完活直接关窗。
@@ -52,11 +54,28 @@ function Get-MsgText($content) {
   return (($content | Where-Object { $_.type -eq 'text' } | ForEach-Object { $_.text }) -join ' ')
 }
 
+# 用户真正说的话：压缩摘要不算；桌面版会在第一句前面贴 system-reminder，剪掉它、留下原话
+function Get-UserText($o) {
+  if ($o.isCompactSummary) { return "" }
+  return ((Get-MsgText $o.message.content) -replace '(?s)<system-reminder>.*?</system-reminder>', '').Trim()
+}
+
+# 恢复命令：扫多个项目夹时要先回到那段对话原来的目录，resume 才找得到
+function Get-ResumeCmd($path, $id) {
+  if ($AllProjects) {
+    foreach ($l in (Get-Content $path -Encoding UTF8 -TotalCount 25)) {
+      try { $cwd = ($l | ConvertFrom-Json).cwd } catch { continue }
+      if ($cwd) { return "Set-Location -LiteralPath '$($cwd -replace "'", "''")'; claude --resume $id" }
+    }
+  }
+  return "claude --resume $id"
+}
+
 function Get-FirstUserText($path) {
   foreach ($l in (Get-Content $path -Encoding UTF8)) {
     try { $o = $l | ConvertFrom-Json } catch { continue }
     if ($o.type -eq 'user' -and $o.message.role -eq 'user') {
-      $txt = (Get-MsgText $o.message.content).Trim()
+      $txt = Get-UserText $o
       if ($txt.Length -gt 1 -and $txt -notmatch $SkipPat) { return $txt }
     }
   }
@@ -72,11 +91,11 @@ function Get-StartReason($path) {
 }
 
 function Resolve-Path-ByPrefix($id) {
-  $exact = Join-Path $ProjectDir "$id.jsonl"
-  if (Test-Path $exact) { return $exact }
-  $hit = Get-ChildItem (Join-Path $ProjectDir "*.jsonl") | Where-Object { $_.BaseName -like "$id*" }
-  if ($hit.Count -eq 1) { return $hit.FullName }
-  if ($hit.Count -gt 1) { Write-Output "前缀 $id 匹配到多个，请补全:"; $hit | ForEach-Object { Write-Output "  $($_.BaseName)" }; exit 1 }
+  $hit = @($Dirs | ForEach-Object { Get-ChildItem (Join-Path $_ "*.jsonl") } | Where-Object { $_.BaseName -like "$id*" })
+  $same = @($hit | Where-Object { $_.BaseName -eq $id })
+  if ($same.Count -gt 0) { $hit = $same }
+  if ($hit.Count -eq 1) { return $hit[0].FullName }
+  if ($hit.Count -gt 1) { Write-Output "前缀 $id 匹配到多个，请补全:"; $hit | ForEach-Object { Write-Output "  $($_.FullName)" }; exit 1 }
   Write-Output "找不到 $id"; exit 1
 }
 
@@ -89,7 +108,7 @@ if ($Export) {
   foreach ($l in (Get-Content $path -Encoding UTF8)) {
     try { $o = $l | ConvertFrom-Json } catch { continue }
     if ($o.type -eq 'user' -and $o.message.role -eq 'user') {
-      $txt = (Get-MsgText $o.message.content).Trim()
+      $txt = Get-UserText $o
       if ($txt.Length -gt 1 -and $txt -notmatch $SkipPat) { [void]$sb.AppendLine("`n## 🧑 用户`n`n$txt") }
     } elseif ($o.type -eq 'assistant' -and $o.message.role -eq 'assistant') {
       $txt = (Get-MsgText $o.message.content).Trim()
@@ -103,11 +122,14 @@ if ($Export) {
 }
 
 # ── 列表模式：最近会话总览（含「误关」高亮）──
-$files = @(Get-ChildItem (Join-Path $ProjectDir "*.jsonl") | Sort-Object LastWriteTime -Descending)
+$files = @($Dirs | ForEach-Object { Get-ChildItem (Join-Path $_ "*.jsonl") } | Sort-Object LastWriteTime -Descending)
 
 # 先为全部文件求 startReason（用于判断下一个会话是否由 /clear 诞生；与筛选无关，须用全表）
 $start = @{}
-foreach ($f in $files) { $start[$f.BaseName] = Get-StartReason $f.FullName }
+foreach ($f in $files) { $start[$f.FullName] = Get-StartReason $f.FullName }
+# 每段对话在「同一个项目夹里」的下一段：别的夹的 /clear 不算数
+$next = @{}; $seen = @{}
+foreach ($f in $files) { $next[$f.FullName] = $seen[$f.DirectoryName]; $seen[$f.DirectoryName] = $f.FullName }
 
 $cutoff = if ($Days -gt 0) { (Get-Date).AddDays(-$Days) } else { [datetime]::MinValue }
 $rows = @(); $lost = @(); $ghostHidden = 0; $shown = 0
@@ -119,8 +141,8 @@ for ($i = 0; $i -lt $files.Count; $i++) {
   if ($Search -and $topic -notmatch [regex]::Escape($Search)) { continue }
 
   $isGhost = $topic -match $GhostMark
-  # 被 /clear 正常收尾 = 紧邻的更新会话（i-1，时间上更晚）由 :clear 诞生
-  $closedByClear = ($i -gt 0) -and ($start[$files[$i-1].BaseName] -eq 'clear')
+  # 被 /clear 正常收尾 = 同夹里紧邻的更新会话由 :clear 诞生
+  $closedByClear = $next[$f.FullName] -and ($start[$next[$f.FullName]] -eq 'clear')
 
   if ($i -eq 0)            { $state = '🟢当前'; $color = 'Green' }
   elseif ($isGhost)        { $state = '· 空白'; $color = 'DarkGray' }
@@ -134,12 +156,13 @@ for ($i = 0; $i -lt $files.Count; $i++) {
   $shown++
   $topicShort = if ($topic.Length -gt 44) { $topic.Substring(0,44)+'…' } else { $topic }
   $se = Get-SeState $f
+  $cmd = Get-ResumeCmd $f.FullName $f.BaseName
   $rows += [PSCustomObject]@{
     N = $shown; State = $state; Color = $color; Se = $se
     时间 = $f.LastWriteTime.ToString('MM-dd HH:mm'); KB = [math]::Round($f.Length/1KB,0)
-    话题 = $topicShort; Id = $f.BaseName
+    话题 = $topicShort; Cmd = $cmd
   }
-  if ($isLost) { $lost += [PSCustomObject]@{ N=$shown; Id=$f.BaseName; T=$topicShort; Se=$se; Time=$f.LastWriteTime.ToString('MM-dd HH:mm') } }
+  if ($isLost) { $lost += [PSCustomObject]@{ N=$shown; Cmd=$cmd; T=$topicShort; Se=$se; Time=$f.LastWriteTime.ToString('MM-dd HH:mm') } }
 }
 
 # ── 误关候选：置顶高亮（最可能是你要找的那段）──
@@ -148,7 +171,7 @@ if ($lost.Count -gt 0) {
   Write-Host "⚠️  误关候选（未用 /clear 收尾，最可能是你要找的）" -ForegroundColor Yellow
   foreach ($x in $lost) {
     Write-Host ("  [{0}] {1}  s02:{2}  {3}" -f $x.N, $x.Time, $x.Se.Trim(), $x.T) -ForegroundColor Yellow
-    Write-Host ("       claude --resume {0}" -f $x.Id) -ForegroundColor DarkYellow
+    Write-Host ("       {0}" -f $x.Cmd) -ForegroundColor DarkYellow
   }
   Write-Host "  s02 栏：跑完=已落盘／中断=/s02 起了头没产物(断电特征，优先捞)／无=没跑过 /s02" -ForegroundColor DarkGray
 } elseif ($OnlyLost) {
@@ -170,7 +193,7 @@ if (-not $OnlyLost) {
   Write-Host "续聊命令（复制整行到终端）："
   foreach ($r in $rows) {
     $tag = if ($r.State -eq '⚠️误关') { ' ⚠️' } else { '' }
-    Write-Host ("  [{0}] claude --resume {1}{2}" -f $r.N, $r.Id, $tag)
+    Write-Host ("  [{0}] {1}{2}" -f $r.N, $r.Cmd, $tag)
   }
 
   if ($ghostHidden -gt 0) {

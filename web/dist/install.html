@@ -24,6 +24,7 @@
 <li>第 1–4 步要用的文件夹和文件，都在解压出来的 <code>core/</code> 里。</li>
 <li>第 5 步的自检，要在解压出来的那一层跑（打开就看得到 <code>core</code>、<code>docs</code>、<code>scan</code> 的那一层）。Windows 的开法：打开那个文件夹，在上方的地址栏打 <code>powershell</code>，按 Enter，跳出来的窗口就在那一层。</li>
 <li>电脑里要先有 Claude Code 和 Python 3；Windows 还要 Git for Windows，没有它 hook 不会跑。</li>
+<li><strong>Windows 先确认 Python 是真的</strong>：在 PowerShell 打 <code>python --version</code>，要看到版本号。如果跳出微软商店，或显示 <code>Python was not found</code>，那是 Windows 自带的占位程序，hook 会整个失效。先到 python.org 装 Python（勾选 Add to PATH）；装了还这样，就打开 Windows 设置，搜「应用执行别名」，把 <code>python.exe</code> 和 <code>python3.exe</code> 两个开关关掉，再重开 Claude Code。</li>
 </ul>
 <ol>
 <li>把 <code>hooks/</code> <code>skills/</code> <code>ops/</code> <code>agents/</code> <code>tools/</code> 与 <code>names.json</code> 复制进 <code>~/.claude/</code>（Windows：<code>C:\Users\&lt;你&gt;\.claude\</code>），已有同名的先备份。</li>
@@ -90,12 +91,12 @@
 </tbody>
 </table></div>
 <p>每次更新，GitHub 都会自动在 Windows、macOS、Linux 三种系统的干净环境上跑一次 <code>install_test.py</code>，结果看仓库的 Actions 页。<strong>没有测过</strong>的是：你本人在 macOS／Linux 上日常使用那几个 <code>.ps1</code> 部件。</p>
-<p><strong>项目目录名</strong>：Claude Code 按你启动 <code>claude</code> 时所在的目录给对话分夹。S04／S05 默认找「home 目录」对应的那一夹；若你习惯在别的目录启动，请设环境变量 <code>CTB_PROJ_DIR</code>，或给 <code>sessions.ps1</code> 加 <code>-ProjectDir</code>。</p>
+<p><strong>项目目录名</strong>：Claude Code 按你启动 <code>claude</code> 时所在的目录给对话分夹。S04 默认扫全部的夹，想限定就设环境变量 <code>CTB_PROJ_DIR</code>（多个用 <code>;</code> 隔开，macOS／Linux 用 <code>:</code>）；S05 默认只找「home 目录」那一夹，加 <code>-AllProjects</code> 就扫全部。</p>
 <p><strong>刚开始？先读 <a href="start.html">《从这里开始》</a>。</strong></p>
 <p><strong>网页版</strong>：<a href="https://lee666eel-commits.github.io/YD_AIAgent.Framework/">https://lee666eel-commits.github.io/YD_AIAgent.Framework/</a>，手机也能看。同一份网页也在 <code>web/dist/</code>（用浏览器打开 <code>index.html</code>，离线可看）。正文只有一份——<code>README.md</code> 与 <code>docs/*.md</code>；改了文档，重新生成即可：<code>pip install markdown</code>，再 <code>python web/build.py --check</code>（同时检查站内链接）。</p>
   </article>
   <nav class="pager" aria-label="翻页"><a class="prev" href="start.html"><small>上一页</small>从这里开始</a><a class="next" href="map.html"><small>下一页</small>地图：我在哪</a></nav>
-  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-23 生成 · 正文随文档仓库同步</span></footer>
+  <footer class="foot"><span class="credit"></span><span>元点·AI智能体框架 · 2026-12-25 生成 · 正文随文档仓库同步</span></footer>
   </main>
 </div>
 </body>

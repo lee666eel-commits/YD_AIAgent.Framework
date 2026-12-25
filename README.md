@@ -39,6 +39,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 - 第 1–4 步要用的文件夹和文件，都在解压出来的 `core/` 里。
 - 第 5 步的自检，要在解压出来的那一层跑（打开就看得到 `core`、`docs`、`scan` 的那一层）。Windows 的开法：打开那个文件夹，在上方的地址栏打 `powershell`，按 Enter，跳出来的窗口就在那一层。
 - 电脑里要先有 Claude Code 和 Python 3；Windows 还要 Git for Windows，没有它 hook 不会跑。
+- **Windows 先确认 Python 是真的**：在 PowerShell 打 `python --version`，要看到版本号。如果跳出微软商店，或显示 `Python was not found`，那是 Windows 自带的占位程序，hook 会整个失效。先到 python.org 装 Python（勾选 Add to PATH）；装了还这样，就打开 Windows 设置，搜「应用执行别名」，把 `python.exe` 和 `python3.exe` 两个开关关掉，再重开 Claude Code。
 
 1. 把 `hooks/` `skills/` `ops/` `agents/` `tools/` 与 `names.json` 复制进 `~/.claude/`（Windows：`C:\Users\<你>\.claude\`），已有同名的先备份。
 2. 把 `memory-template/` 复制成 `~/.claude/memory/`（已有 `memory/` 就只拷 `lines/` 与 `error-log.md`）。
@@ -68,7 +69,7 @@ Claude Code 的通用核心。框架以它的六条大前提「元点」命名�
 
 每次更新，GitHub 都会自动在 Windows、macOS、Linux 三种系统的干净环境上跑一次 `install_test.py`，结果看仓库的 Actions 页。**没有测过**的是：你本人在 macOS／Linux 上日常使用那几个 `.ps1` 部件。
 
-**项目目录名**：Claude Code 按你启动 `claude` 时所在的目录给对话分夹。S04／S05 默认找「home 目录」对应的那一夹；若你习惯在别的目录启动，请设环境变量 `CTB_PROJ_DIR`，或给 `sessions.ps1` 加 `-ProjectDir`。
+**项目目录名**：Claude Code 按你启动 `claude` 时所在的目录给对话分夹。S04 默认扫全部的夹，想限定就设环境变量 `CTB_PROJ_DIR`（多个用 `;` 隔开，macOS／Linux 用 `:`）；S05 默认只找「home 目录」那一夹，加 `-AllProjects` 就扫全部。
 
 **刚开始？先读 `docs/00-从这里开始.md`。**
 

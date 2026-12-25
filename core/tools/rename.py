@@ -159,18 +159,38 @@ def digest(root):
     return h
 
 
+def copy_core(src, dst):
+    """Copy only the framework's own parts: in an installed ~/.claude the rest is private (projects/ holds every conversation)."""
+    keys = json.load(open(os.path.join(src, 'names.json'), encoding='utf-8'))['skills']
+    os.makedirs(dst)
+    for rel in ['hooks', 'ops', 'agents', 'tools'] + [os.path.join('skills', k) for k in keys]:
+        if os.path.isdir(os.path.join(src, rel)):
+            shutil.copytree(os.path.join(src, rel), os.path.join(dst, rel), ignore=shutil.ignore_patterns('__pycache__', 'outdate'),
+                            copy_function=shutil.copyfile)  # copyfile drops the read-only bit, so cleanup always works
+    for f in ('names.json', 'CLAUDE.snippet.md'):  # not CLAUDE.md: the user's own words there can trip the checks
+        if os.path.isfile(os.path.join(src, f)):
+            shutil.copyfile(os.path.join(src, f), os.path.join(dst, f))
+
+
 def selftest():
+    if os.path.exists(os.path.join(root_dir(), '.names-applied.json')):
+        raise SystemExit('这一份已经改过名，自检不适用。请到下载解压出来的 core/ 里跑：python tools/rename.py --selftest')
     selftest_once(False)
     selftest_once(True)  # a Windows git checkout turns every text file into CRLF
     print('rename.py selftest OK')
 
 
 def selftest_once(crlf):
-    import subprocess
-    src = root_dir()
     tmp = tempfile.mkdtemp()
-    root = os.path.join(tmp, 'c')
-    shutil.copytree(src, root, ignore=shutil.ignore_patterns('__pycache__', '.names-applied.json'))
+    try:
+        selftest_in(os.path.join(tmp, 'c'), crlf)
+    finally:  # a failed run must not leave a copy behind
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def selftest_in(root, crlf):
+    import subprocess
+    copy_core(root_dir(), root)
     if crlf:
         for d, _, fs in os.walk(root):
             for f in fs:
@@ -226,7 +246,6 @@ def selftest_once(crlf):
     changed = [k for k in before if before[k] != after.get(k) and k != 'names.json']
     assert not changed and set(after) == set(before), f'round trip drifted: {changed}'
     assert run_bad(root), 'invalid name must be rejected'
-    shutil.rmtree(tmp, ignore_errors=True)
 
 
 def run_bad(root):

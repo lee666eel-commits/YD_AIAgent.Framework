@@ -25,7 +25,7 @@ python "$HOME\.claude\skills\s04\harvest.py"
 - 默认窗口＝最近 7 天（重叠无害，只读）；要更长传天数：`harvest.py 14`
 - 若今日摘要已存在（例如已用计划任务定时跑过），直接 Read `~/.claude/memory/ctb/digest-[今日].md`，不重跑
 - Read 摘要一次。它含：家底数字、每个 session 的任务／result／报错
-- 项目目录名取自 home 路径；若你习惯在别的目录启动 claude，摘要会显示 `sessions=0`——设环境变量 `CTB_PROJ_DIR` 指向 `~/.claude/projects/<那个目录名>`
+- 默认扫 `~/.claude/projects/` 底下**全部**项目夹（在哪个目录启动 claude，对话就存进哪一夹），每段对话后面标着它的夹名。只想看其中几个：设环境变量 `CTB_PROJ_DIR`，填完整路径，多个用系统路径分隔符隔开（Windows 是 `;`）
 - 要顺便巡检哪些 git 仓：设环境变量 `CTB_REPOS`（用系统路径分隔符 `;` 隔开多个仓路径），默认只巡检 `~/.claude`
 
 ## Step 2：线档体检（1–2 轮）

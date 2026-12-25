@@ -39,6 +39,7 @@ description: 找回误关窗口、误删对话、断电丢失的 Claude Code 聊
 & "$HOME\.claude\skills\s05\sessions.ps1" -Count 15
 ```
 输出：置顶的 `⚠️误关候选` 块 + 完整列表（含 `状态` 列）+ 可直接复制的 `claude --resume` 命令。
+- 每条工作线各用一个文件夹开对话的，加 `-AllProjects` 一次扫全部项目夹；这时续聊命令会先带你切回原来的文件夹，整行复制。默认只扫 home 目录那一夹，用户说「列表里没有」就先加它重扫。`-Search`、`-Days`、`-OnlyLost`、`-Export` 都能跟它一起用。
 - 当前正在用的窗口排第 1，状态 `🟢当前`。
 - **优先看置顶的 `⚠️误关候选`** —— 这些是未经 `/clear` 收尾的，最可能是用户要找的那段。
 - `/clear` 新建的空壳会话默认隐藏（加 `-All` 显示）。
@@ -94,7 +95,7 @@ description: 找回误关窗口、误删对话、断电丢失的 Claude Code 聊
 |---|---|
 | 报「无法加载/未经数字签名」 | 执行策略拦了脚本：请用户在自己的终端用 `!` 前缀运行 `powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\s05\sessions.ps1" -Count 15`（这是用户自己的脚本、由用户执行，你不要自己加 Bypass 绕行） |
 | 解析报错／中文乱码 | 脚本被存成无 BOM，见下方「关键技术坑」；先用 fallback 手动法，修脚本另报 |
-| 搜不到要找的那段 | 脚本默认只扫当前 home 对应的项目目录。后台任务、worktree、在别的目录启动的会话各有独立项目目录：`Get-ChildItem $HOME\.claude\projects -Directory` 列出后加 `-ProjectDir "<该目录>"` 重扫 |
+| 搜不到要找的那段 | 脚本默认只扫当前 home 对应的项目目录。后台任务、worktree、在别的目录启动的会话各有独立项目目录：加 `-AllProjects` 重扫；只想看某一夹就用 `-ProjectDir "<该目录>"` |
 | `-Export` 报「找不到」／「匹配到多个」 | 前缀错或太短 → 补全更多位，或直接给完整 UUID |
 | `claude --resume` 说找不到会话 | resume 按当前工作目录找：先 `cd` 到该会话原目录（项目目录名＝原路径把 `:` `\` 换成 `-`）再跑 |
 | 脚本彻底不能用 | 手动：`Get-ChildItem <项目目录>\*.jsonl \| Sort-Object LastWriteTime -Desc \| Select -First 15 Name,LastWriteTime,Length`；关键字用 `Select-String -Path <项目目录>\*.jsonl -Pattern "<词>" -SimpleMatch -List -Encoding UTF8` |
